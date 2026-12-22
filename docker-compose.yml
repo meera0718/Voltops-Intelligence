@@ -1,0 +1,40 @@
+# Minimal initial infrastructure orchestration for local development.
+# Application services (backend, frontend, workers) are not yet implemented
+# and will be added once their Dockerfiles and source code exist.
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: voltops-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-voltops_db}
+      POSTGRES_USER: ${POSTGRES_USER:-voltops_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - voltops_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-voltops_user} -d ${POSTGRES_DB:-voltops_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: voltops-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - voltops_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  voltops_pgdata:
+  voltops_redisdata:
