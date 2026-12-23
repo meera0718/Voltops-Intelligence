@@ -30,6 +30,16 @@ coverage.xml
 !.env.example
 *.pem
 *.key
+.kaggle
+kaggle.json
+
+# Raw / Large Datasets & Backups
+05-database/data/raw
+05-database/data/staging
+05-database/data/processed
+05-database/backups
+06-ml-engine/datasets/raw
+06-ml-engine/experiments
 
 # Docs, Logs & Local Files
 09-documentation

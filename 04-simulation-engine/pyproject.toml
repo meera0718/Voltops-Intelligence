@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voltops-simulation"
+version = "0.1.0"
+description = "SimPy Digital Twin & Chaos Disruption Simulation Engine for VoltOps Intelligence"
+requires-python = ">=3.12"
+dependencies = [
+    "simpy>=4.1.1",
+    "numpy>=2.0.0",
+    "pandas>=2.2.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

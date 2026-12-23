@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 272 56" width="272" height="56" fill="none" role="img" aria-label="VoltOps Intelligence Logo">
+  <g transform="translate(4, 4)">
+    <rect x="3" y="3" width="42" height="42" rx="11" stroke="#174D36" stroke-width="2.5" />
+    <path d="M12.5 14L22.2 35.5L26.2 26.8L20.2 14H12.5Z" fill="#174D36" />
+    <path d="M27.8 14L23.5 23.6H29.2L22.5 36.2L35.5 14H27.8Z" fill="#78864A" />
+    <circle cx="35.5" cy="14" r="2.2" fill="#174D36" />
+  </g>
+  <text
+    x="64"
+    y="29"
+    fill="#174D36"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif"
+    font-size="22"
+    font-weight="800"
+    letter-spacing="1.8"
+  >VOLTOPS</text>
+  <text
+    x="65.5"
+    y="44"
+    fill="#78864A"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif"
+    font-size="9.5"
+    font-weight="700"
+    letter-spacing="4.2"
+  >INTELLIGENCE</text>
+</svg>

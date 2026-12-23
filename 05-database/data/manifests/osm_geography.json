@@ -1,0 +1,32 @@
+{
+  "dataset_slug": "osm_geography",
+  "name": "OpenStreetMap Chennai EV Charging Infrastructure & Primary Road Network",
+  "publisher": "OpenStreetMap Contributors (via Overpass API / Geofabrik India region)",
+  "source_url": "https://download.geofabrik.de/asia/india/index.html",
+  "direct_download_url": "openstreetmap-cgimap 2.1.1 (415326 spike-07.openstreetmap.org)",
+  "license": "ODbL 1.0 (Open Data Commons Open Database License)",
+  "attribution": "\u00a9 OpenStreetMap contributors",
+  "publication_period": "2026-12-22 snapshot",
+  "downloaded_at": "2026-12-22T18:34:21.304798+00:00",
+  "status": "downloaded",
+  "files": [
+    {
+      "file_name": "chennai_ev_and_roads.json",
+      "relative_path": "05-database\\data\\raw\\osm_geography\\chennai_ev_and_roads.json",
+      "size_bytes": 5757582,
+      "sha256": "5c38867e392225beac26c1a14a8773272a0d3a8ca0009252eef46d58543f88fe"
+    }
+  ],
+  "inspected_schema": {
+    "file": "chennai_ev_and_roads.json",
+    "total_elements": 30501,
+    "nodes": 26396,
+    "ways": 4026,
+    "charging_stations": 0,
+    "road_segments": 1116,
+    "sample_charging_tags": null,
+    "sample_road_tags": {
+      "highway": "traffic_signals"
+    }
+  }
+}

@@ -90,6 +90,12 @@ desktop.ini
 
 # Database Backups & Local Data
 05-database/backups/*
+05-database/data/raw/*
+05-database/data/staging/*
+05-database/data/processed/*
+!05-database/data/raw/.gitkeep
+!05-database/data/staging/.gitkeep
+!05-database/data/processed/.gitkeep
 *.sqlite
 *.db
 pgdata/

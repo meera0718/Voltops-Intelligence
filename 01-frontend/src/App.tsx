@@ -1,7 +1,13 @@
-/**
- * Root application shell placeholder.
- * Application routing, providers, and feature modules will be added in the frontend implementation phase.
- */
+import { BrowserRouter } from "react-router-dom";
+import { AppProviders } from "@/app/providers/AppProviders";
+import { AppRouter } from "@/app/router/AppRouter";
+
 export default function App() {
-  return null;
+  return (
+    <AppProviders>
+      <BrowserRouter>
+        <AppRouter />
+      </BrowserRouter>
+    </AppProviders>
+  );
 }

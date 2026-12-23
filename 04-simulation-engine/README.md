@@ -1,15 +1,17 @@
-# 04-simulation-engine
+# 04-simulation-engine (`voltops_simulation`)
 
-Digital twin and discrete-event operational simulation engine for VoltOps Intelligence.
+Discrete-event SimPy EV Fleet & Charging Depot Digital Twin with interactive Chaos Mode disruption testing.
 
-## Scope
+## Architecture
 
-- Depot, fleet, and energy operating environments
-- Vehicles, batteries, chargers, charging bays, depots, orders, and BESS entities
-- Movement, battery dynamics, charging, delivery, and energy consumption processes
-- Disruption event modeling (vehicle breakdowns, charger failures, rush orders, traffic, power caps, tariff changes)
-- Built with SimPy, NumPy, Pandas, and Pytest
+- `src/voltops_simulation/config.py` — Typed `SimulationConfig`, `ChaosEventSpec`, `SimulationResult` (`data_origin="SIMULATED_DEMO_DATA"`)
+- `src/voltops_simulation/entities/twin_entities.py` — Runtime states separating `SimChargingBay` (bay) from `SimChargerDevice` (EVSE), plus `SimVehicleState`, `SimOrderState`, and `SimEnergyAssets` (Solar PV + BESS)
+- `src/voltops_simulation/engine.py` — `DepotDigitalTwin` built on `simpy.Environment`, supporting `run()`, `step()`, `pause()`, `resume()`, `reset()`, and OR-Tools re-optimization hooks
+- `tests/` — Unit tests verifying determinism, pause/step/reset, and chaos event re-optimization
 
-## Status
+## Run Tests & Example
 
-Directory structure established. Simulation entities, processes, and scenarios are not yet implemented.
+```powershell
+& "02-backend\.venv\Scripts\pytest.exe" "04-simulation-engine\tests\test_simulation_unit.py" -v
+& "02-backend\.venv\Scripts\python.exe" "04-simulation-engine\examples\run_chaos_demo.py"
+```

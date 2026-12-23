@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 48" width="210" height="48" fill="none" role="img" aria-label="VoltOps Intelligence Wordmark Light">
+  <text
+    x="0"
+    y="25"
+    fill="#F5EEDC"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif"
+    font-size="22"
+    font-weight="800"
+    letter-spacing="1.8"
+  >VOLTOPS</text>
+  <text
+    x="1.5"
+    y="40"
+    fill="#A7B27B"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif"
+    font-size="9.5"
+    font-weight="700"
+    letter-spacing="4.2"
+  >INTELLIGENCE</text>
+</svg>

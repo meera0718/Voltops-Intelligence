@@ -1,0 +1,54 @@
+:root {
+  /* Core Forest Luxury Brand Palette */
+  --color-forest: #174D36;
+  --color-forest-hover: #123E2B;
+  --color-forest-deep: #0D2F20;
+  --color-olive: #78864A;
+  --color-olive-soft: #A7B27B;
+  --color-cream: #F5EEDC;
+  --color-cream-elevated: #FCF9F3;
+  --color-oat: #E9DFC8;
+  --color-oat-strong: #D4C5A3;
+
+  /* Semantic Surface & Layout Tokens */
+  --color-primary: #174D36;
+  --color-primary-hover: #123E2B;
+  --color-on-primary: #F5EEDC;
+  --color-secondary: #78864A;
+  --color-on-secondary: #FCF9F3;
+  --color-accent: #78864A;
+  --color-on-accent: #FCF9F3;
+
+  --color-background: #F5EEDC;
+  --color-surface: #F5EEDC;
+  --color-surface-elevated: #FCF9F3;
+  --color-surface-muted: #EFE6D1;
+  --color-sidebar: #174D36;
+  --color-header: #174D36;
+
+  /* Typography & Borders */
+  --color-text-primary: #174D36;
+  --color-text-secondary: #3A5E4B;
+  --color-text-muted: #5C7768;
+  --color-text-on-dark: #F5EEDC;
+  --color-text-on-dark-muted: #C4D6CC;
+  --color-border: #E9DFC8;
+  --color-border-strong: #D4C5A3;
+
+  /* Operational Status Tokens */
+  --color-success: #78864A;
+  --color-success-bg: #EBF0DC;
+  --color-warning: #B57B24;
+  --color-warning-bg: #F7ECDA;
+  --color-danger: #A63A3A;
+  --color-danger-bg: #F5E1E1;
+  --color-info: #2C646B;
+  --color-info-bg: #DFECEE;
+
+  /* ECharts Forest Luxury Palette */
+  --chart-1: #174D36;
+  --chart-2: #78864A;
+  --chart-3: #A7B27B;
+  --chart-4: #C9B98E;
+  --chart-5: #9AA59A;
+}

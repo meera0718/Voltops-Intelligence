@@ -1,13 +1,9 @@
 # 08-testing
 
-Centralized system-level testing strategy and cross-module verification suites.
+Unified automated testing suite covering Optimization (`03-optimization-engine/tests`), Simulation (`04-simulation-engine/tests`), ML (`06-ml-engine/tests`), Backend & Integration (`08-testing/{backend,integration}`), and Frontend (`01-frontend/tests`).
 
-## Scope
+## Run All Tests
 
-- Unit, integration, API, frontend, backend, optimization, and simulation tests
-- Performance, security, and end-to-end tests
-- Domain scenarios (`test_scenarios/`): normal operations, battery infeasibility, charger failure, depot power limit, tariff changes, vehicle breakdown, and rush orders
-
-## Status
-
-Directory structure established. Test suites will be authored alongside module implementations.
+```powershell
+& "02-backend\.venv\Scripts\python.exe" "10-scripts\testing\run_all_tests.py"
+```

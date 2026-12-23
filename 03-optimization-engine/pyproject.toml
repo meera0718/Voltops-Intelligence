@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voltops-optimizer"
+version = "0.2.0"
+description = "Google OR-Tools CP-SAT Joint EV Fleet Dispatch and Depot Charging Optimization Engine"
+requires-python = ">=3.12"
+dependencies = [
+    "ortools>=9.11,<10",
+    "numpy>=2.0.0",
+    "pandas>=2.2.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

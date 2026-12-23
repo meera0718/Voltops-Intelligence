@@ -1,0 +1,27 @@
+{
+  "model_name": "charging_duration_predictor",
+  "version": "v202612221853",
+  "algorithm": "XGBRegressor",
+  "training_dataset": "ieee_ev_charging",
+  "target_variable": "duration_minutes",
+  "features": [
+    "energy_demand_kwh",
+    "start_hour",
+    "start_dayofweek",
+    "is_dc",
+    "charging_type_code"
+  ],
+  "metrics": {
+    "mae": 44.3389,
+    "rmse": 108.8106,
+    "r2": 0.5675,
+    "mape_pct": 52.96,
+    "baseline_median_mae": 112.8256,
+    "beats_baseline": true,
+    "threshold_r2": 0.05
+  },
+  "approval_status": "APPROVED",
+  "train_rows": 57684,
+  "eval_rows": 14421,
+  "trained_at": "2026-12-22T18:53:27.037489+00:00"
+}

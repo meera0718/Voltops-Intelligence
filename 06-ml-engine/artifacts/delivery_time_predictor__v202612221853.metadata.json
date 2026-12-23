@@ -1,0 +1,29 @@
+{
+  "model_name": "delivery_time_predictor",
+  "version": "v202612221853",
+  "algorithm": "HistGradientBoosting",
+  "training_dataset": "delivery_logistics",
+  "target_variable": "duration_minutes",
+  "features": [
+    "distance_km",
+    "pickup_hour",
+    "pickup_dayofweek",
+    "pickup_lat",
+    "pickup_lng",
+    "delivery_lat",
+    "delivery_lng"
+  ],
+  "metrics": {
+    "mae": 77.7023,
+    "rmse": 105.7191,
+    "r2": 0.423,
+    "mape_pct": 87.3,
+    "baseline_median_mae": 105.8439,
+    "beats_baseline": true,
+    "threshold_r2": -0.2
+  },
+  "approval_status": "APPROVED",
+  "train_rows": 24332,
+  "eval_rows": 6084,
+  "trained_at": "2026-12-22T18:53:27.899334+00:00"
+}

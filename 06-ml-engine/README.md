@@ -1,18 +1,21 @@
-# 06-ml-engine
+# 06-ml-engine (`voltops_ml`)
 
-Predictive machine-learning pipelines and models for VoltOps Intelligence.
+Machine Learning training, evaluation, model registry, drift monitoring, and inference pipeline for VoltOps Intelligence.
 
-## Scope
+## Supported Models
 
-- Energy consumption estimation
-- Travel time prediction
-- Demand and charging forecasting
-- Planned stack: Scikit-learn, XGBoost, Pandas, NumPy
+| Model Name | Dataset | Split Strategy | Fallback Behavior |
+|---|---|---|---|
+| `ev_energy_predictor` | `ev_charging_patterns.csv` | Chronological 80/20 | Physics (`distance * efficiency_kwh_per_km`) |
+| `charging_duration_predictor` | `charging_sessions` (IEEE PES) | Chronological 80/20 | Energy / effective power formula |
+| `delivery_time_predictor` | `delivery_orders` (LaDe Jilin) | Chronological 80/20 | 26 km/h urban speed fallback |
+| `hourly_demand_forecaster` | `hourly_energy_aggregates` | Chronological 80/20 + lags | Historical profile average |
 
-## Guardrail
+Models are only marked `APPROVED` in PostgreSQL `ml_models` when they outperform a `DummyRegressor` median baseline and clear evaluation thresholds.
 
-Machine learning predictions inform solver inputs only and **must never override** physical, battery, or depot electrical feasibility constraints enforced by `03-optimization-engine/`.
+## Run Training & Unit Tests
 
-## Status
-
-Directory structure established. No models have been trained or generated.
+```powershell
+& "02-backend\.venv\Scripts\pytest.exe" "06-ml-engine\tests\test_ml_unit.py" -v
+& "02-backend\.venv\Scripts\python.exe" "10-scripts\ml\train_all_models.py"
+```

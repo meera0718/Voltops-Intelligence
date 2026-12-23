@@ -1,0 +1,27 @@
+{
+  "dataset_slug": "tnerc_tariffs",
+  "name": "TNERC EV Charging Tariff Schedule (LT-VII & HT-V Importable Template)",
+  "publisher": "Tamil Nadu Electricity Regulatory Commission (TNERC)",
+  "source_url": "https://www.tnerc.tn.gov.in/",
+  "license": "Public Government Tariff Order",
+  "publication_period": "2024-2025 Tariff Order (Manual verification flagged)",
+  "downloaded_at": "2026-12-22T18:34:21.708110+00:00",
+  "status": "template_ready_manual_verification",
+  "notes": "Live portal TLS/fetch issue documented: HTTPSConnectionPool(host='www.tnerc.tn.gov.in', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1032)')))",
+  "files": [
+    {
+      "file_name": "tnerc_ev_tariff_template.json",
+      "relative_path": "05-database\\data\\raw\\tnerc_tariffs\\tnerc_ev_tariff_template.json",
+      "size_bytes": 3835,
+      "sha256": "26489528c3001c5caaeaa6b46f47fd8da30d7f53295b1adca908b355426ad4ce"
+    }
+  ],
+  "inspected_schema": {
+    "file": "tnerc_ev_tariff_template.json",
+    "tariffs_count": 2,
+    "codes": [
+      "TNERC-LT-VII-EV",
+      "TNERC-HT-V-EV"
+    ]
+  }
+}

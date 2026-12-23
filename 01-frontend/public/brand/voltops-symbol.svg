@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none" role="img" aria-label="VoltOps Intelligence Symbol">
+  <!-- Outer geometric enclosure representing connected depot & fleet perimeter -->
+  <rect x="3" y="3" width="42" height="42" rx="11" stroke="#174D36" stroke-width="2.5" />
+  <!-- Left V-arm transitioning into kinetic energy channel -->
+  <path d="M12.5 14L22.2 35.5L26.2 26.8L20.2 14H12.5Z" fill="#174D36" />
+  <!-- Right leaf-inspired EV blade + lightning pulse -->
+  <path d="M27.8 14L23.5 23.6H29.2L22.5 36.2L35.5 14H27.8Z" fill="#78864A" />
+  <!-- Connected telemetry node -->
+  <circle cx="35.5" cy="14" r="2.2" fill="#174D36" />
+</svg>

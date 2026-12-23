@@ -1,0 +1,27 @@
+{
+  "model_name": "ev_energy_predictor",
+  "version": "v202612221853",
+  "algorithm": "Ridge",
+  "training_dataset": "ev_charging_patterns",
+  "target_variable": "energy_consumed_kwh",
+  "features": [
+    "distance_km",
+    "battery_capacity_kwh",
+    "temperature_c",
+    "vehicle_age_years",
+    "start_soc_pct"
+  ],
+  "metrics": {
+    "mae": 19.1445,
+    "rmse": 22.4213,
+    "r2": -0.0227,
+    "mape_pct": 95.99,
+    "baseline_median_mae": 19.1872,
+    "beats_baseline": true,
+    "threshold_r2": -0.5
+  },
+  "approval_status": "REJECTED",
+  "train_rows": 932,
+  "eval_rows": 234,
+  "trained_at": "2026-12-22T18:53:25.444768+00:00"
+}

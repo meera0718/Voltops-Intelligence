@@ -1,0 +1,28 @@
+{
+  "model_name": "hourly_demand_forecaster",
+  "version": "v202612221853",
+  "algorithm": "HistGradientBoosting",
+  "training_dataset": "ieee_hourly_energy_aggregates",
+  "target_variable": "total_energy_kwh",
+  "features": [
+    "lag_1h",
+    "lag_24h",
+    "rolling_24h",
+    "hour_of_day_f",
+    "day_of_week_f",
+    "is_weekend"
+  ],
+  "metrics": {
+    "mae": 28.799,
+    "rmse": 39.1423,
+    "r2": 0.7873,
+    "mape_pct": 26.41,
+    "baseline_median_mae": 77.5196,
+    "beats_baseline": true,
+    "threshold_r2": 0.25
+  },
+  "approval_status": "APPROVED",
+  "train_rows": 6992,
+  "eval_rows": 1748,
+  "trained_at": "2026-12-22T18:53:28.440313+00:00"
+}

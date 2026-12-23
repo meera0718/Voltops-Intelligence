@@ -1,0 +1,107 @@
+{
+  "dataset_slug": "delivery_logistics",
+  "name": "Cainiao-AI LaDe (Last-mile Delivery Dataset \u2014 Jilin subset delivery_jl.csv)",
+  "publisher": "Cainiao Network / Alibaba Group (Hugging Face: Cainiao-AI/LaDe)",
+  "source_url": "https://huggingface.co/datasets/Cainiao-AI/LaDe",
+  "direct_download_url": "https://huggingface.co/datasets/Cainiao-AI/LaDe/resolve/main/delivery/delivery_jl.csv",
+  "license": "Apache-2.0",
+  "publication_period": "Published 2023-2024 (6-month real courier delivery window)",
+  "downloaded_at": "2026-12-22T18:34:21.319181+00:00",
+  "status": "downloaded",
+  "files": [
+    {
+      "file_name": "delivery_jl.csv",
+      "relative_path": "05-database\\data\\raw\\delivery_logistics\\delivery_jl.csv",
+      "size_bytes": 4736342,
+      "sha256": "12e2cf4664dd5b4475d39dddee8872f5a03b3082f08f0eece7f103baee6c6e73"
+    },
+    {
+      "file_name": "LaDe_README.md",
+      "relative_path": "05-database\\data\\raw\\delivery_logistics\\LaDe_README.md",
+      "size_bytes": 9957,
+      "sha256": "f05130057d53d5ddc49fb87ed886d574a49899c31798f29df97ce2b90762d90c"
+    }
+  ],
+  "inspected_schema": {
+    "file": "delivery_jl.csv",
+    "columns": [
+      "order_id",
+      "region_id",
+      "city",
+      "courier_id",
+      "lng",
+      "lat",
+      "aoi_id",
+      "aoi_type",
+      "accept_time",
+      "accept_gps_time",
+      "accept_gps_lng",
+      "accept_gps_lat",
+      "delivery_time",
+      "delivery_gps_time",
+      "delivery_gps_lng",
+      "delivery_gps_lat",
+      "ds"
+    ],
+    "row_count": 31415,
+    "sample_rows": [
+      {
+        "order_id": "3322376",
+        "region_id": "31",
+        "city": "Jilin",
+        "courier_id": "4849",
+        "lng": "126.56526",
+        "lat": "43.84112",
+        "aoi_id": "94",
+        "aoi_type": "14",
+        "accept_time": "09-25 08:08:00",
+        "accept_gps_time": "09-25 08:08:00",
+        "accept_gps_lng": "126.56614",
+        "accept_gps_lat": "43.87092",
+        "delivery_time": "09-25 11:32:00",
+        "delivery_gps_time": "09-25 11:32:00",
+        "delivery_gps_lng": "126.56919",
+        "delivery_gps_lat": "43.84248",
+        "ds": "0925"
+      },
+      {
+        "order_id": "4093119",
+        "region_id": "31",
+        "city": "Jilin",
+        "courier_id": "4849",
+        "lng": "126.56519",
+        "lat": "43.8411",
+        "aoi_id": "94",
+        "aoi_type": "14",
+        "accept_time": "08-21 09:11:00",
+        "accept_gps_time": "08-21 09:11:00",
+        "accept_gps_lng": "126.56611",
+        "accept_gps_lat": "43.87081",
+        "delivery_time": "08-21 15:00:00",
+        "delivery_gps_time": "08-21 15:00:00",
+        "delivery_gps_lng": "126.56939",
+        "delivery_gps_lat": "43.84269",
+        "ds": "0821"
+      },
+      {
+        "order_id": "36226",
+        "region_id": "31",
+        "city": "Jilin",
+        "courier_id": "4849",
+        "lng": "126.56987",
+        "lat": "43.85017",
+        "aoi_id": "235",
+        "aoi_type": "14",
+        "accept_time": "06-08 15:42:00",
+        "accept_gps_time": "06-08 15:42:00",
+        "accept_gps_lng": "126.56612",
+        "accept_gps_lat": "43.87074",
+        "delivery_time": "06-08 17:24:00",
+        "delivery_gps_time": "06-08 17:24:00",
+        "delivery_gps_lng": "126.57628",
+        "delivery_gps_lat": "43.84771",
+        "ds": "0608"
+      }
+    ]
+  }
+}

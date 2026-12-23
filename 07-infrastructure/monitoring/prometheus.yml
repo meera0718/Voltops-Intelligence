@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: voltops-backend
+    metrics_path: /api/v1/health
+    static_configs:
+      - targets: ["backend:8000"]
+
+  - job_name: voltops-postgres
+    static_configs:
+      - targets: ["postgres:5432"]

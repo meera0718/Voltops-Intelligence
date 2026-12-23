@@ -6,7 +6,24 @@ Enterprise EV Fleet and Depot Energy Optimization SaaS Platform.
 
 VoltOps Intelligence is an enterprise software platform designed to jointly optimize electric vehicle (EV) fleet dispatch, delivery operations, charging schedules, depot electrical power limits, and electricity tariff costs.
 
-> **Current Status:** Repository architecture initialized. Application modules, database schemas, optimization math, simulation models, and UI screens are not yet implemented.
+> **Current Status:** Phase 1 Frontend (`01-frontend/`), PostgreSQL + PostGIS schema (`05-database/`), repeatable real-world dataset ingestion pipeline (`10-scripts/`), and database-backed FastAPI analytics API (`02-backend/`) are active and verified. OR-Tools CP-SAT optimization (`03-optimization-engine/`), SimPy simulation (`04-simulation-engine/`), and ML pipelines (`06-ml-engine/`) remain staged next.
+
+## Quickstart (Database, Backend API & Frontend)
+
+```powershell
+# 1. Start PostGIS (port 5433) and Redis (port 6380)
+docker compose up -d
+
+# 2. Apply migrations & run idempotent dataset ingestion
+& "02-backend\.venv\Scripts\alembic.exe" -c "02-backend\alembic.ini" upgrade head
+& "02-backend\.venv\Scripts\python.exe" "10-scripts\run_all_ingestion.py"
+
+# 3. Start FastAPI backend (http://localhost:8000)
+& "02-backend\.venv\Scripts\uvicorn.exe" app.main:app --app-dir 02-backend --host 0.0.0.0 --port 8000
+
+# 4. Start React frontend (http://localhost:5173)
+Push-Location "01-frontend"; npm run dev -- --port 5173 --strictPort
+```
 
 ## Repository Structure
 
