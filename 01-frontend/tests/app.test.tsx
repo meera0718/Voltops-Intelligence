@@ -347,7 +347,7 @@ describe("VoltOps Intelligence Frontend Suite", () => {
     await user.click(screen.getByRole("button", { name: /Create Account/i }));
 
     expect(await screen.findByText(/Passwords do not match/i)).toBeInTheDocument();
-    expect(screen.getByText(/Please accept the Terms & Privacy Policy/i)).toBeInTheDocument();
+    expect(screen.getByText(/You must accept the Terms and Privacy Policy/i)).toBeInTheDocument();
 
     renderAt("/reset-password");
     expect(await screen.findByText(/Missing password reset token/i)).toBeInTheDocument();
