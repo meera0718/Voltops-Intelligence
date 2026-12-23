@@ -44,3 +44,42 @@
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-olive);
 }
+
+@keyframes voltops-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.voltops-auth-enter {
+  animation: voltops-fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.voltops-neon-cta {
+  box-shadow: 0 0 22px rgba(193, 255, 0, 0.2), 0 0 42px rgba(0, 230, 118, 0.08);
+  transition: background-color 180ms ease, box-shadow 180ms ease, transform 150ms ease;
+}
+
+.voltops-neon-cta:hover:not(:disabled) {
+  box-shadow: 0 0 28px rgba(193, 255, 0, 0.38), 0 0 56px rgba(0, 230, 118, 0.16);
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voltops-auth-enter {
+    animation: none;
+  }
+
+  .voltops-neon-cta {
+    transition: none;
+  }
+
+  .voltops-neon-cta:hover:not(:disabled) {
+    transform: none;
+  }
+}

@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" fill="none" role="img" aria-label="VoltOps black commercial electric vehicle with neon green lighting">
+  <defs>
+    <!-- Seamless #050807 Studio Backdrop & Subtle Forest/Neon Radial Lighting -->
+    <radialGradient id="studioBgGlow" cx="54%" cy="54%" r="52%">
+      <stop offset="0%" stop-color="#174D36" stop-opacity="0.34" />
+      <stop offset="42%" stop-color="#0A1912" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#050807" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="underGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#C1FF00" stop-opacity="0.36" />
+      <stop offset="35%" stop-color="#00E676" stop-opacity="0.22" />
+      <stop offset="70%" stop-color="#00CC44" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#050807" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="bodyObsidian" x1="160" y1="190" x2="780" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#222C27" />
+      <stop offset="28%" stop-color="#121815" />
+      <stop offset="65%" stop-color="#090D0B" />
+      <stop offset="100%" stop-color="#050807" />
+    </linearGradient>
+    <linearGradient id="hoodSheen" x1="175" y1="268" x2="500" y2="338" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2F3D36" />
+      <stop offset="48%" stop-color="#141C18" />
+      <stop offset="100%" stop-color="#080C0A" />
+    </linearGradient>
+    <linearGradient id="glassTint" x1="295" y1="195" x2="640" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#182A22" />
+      <stop offset="45%" stop-color="#0C1511" />
+      <stop offset="100%" stop-color="#070B09" />
+    </linearGradient>
+    <linearGradient id="neonRimTop" x1="265" y1="186" x2="740" y2="255" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A8FF00" stop-opacity="0.8" />
+      <stop offset="50%" stop-color="#00E676" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#00CC44" stop-opacity="0.1" />
+    </linearGradient>
+    <linearGradient id="headlightBlade" x1="170" y1="305" x2="465" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5EEDC" />
+      <stop offset="35%" stop-color="#C1FF00" />
+      <stop offset="75%" stop-color="#A8FF00" />
+      <stop offset="100%" stop-color="#00E676" stop-opacity="0.2" />
+    </linearGradient>
+    <linearGradient id="energyTrail" x1="60" y1="470" x2="900" y2="415" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#050807" stop-opacity="0" />
+      <stop offset="25%" stop-color="#00CC44" stop-opacity="0.55" />
+      <stop offset="55%" stop-color="#C1FF00" stop-opacity="0.9" />
+      <stop offset="85%" stop-color="#00E676" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#050807" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="wheelRim" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#222B27" />
+      <stop offset="65%" stop-color="#0E1411" />
+      <stop offset="100%" stop-color="#050807" />
+    </radialGradient>
+    <filter id="neonBloom" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="softGroundBlur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="16" />
+    </filter>
+  </defs>
+
+  <!-- Base #050807 Canvas & Atmospheric Glow -->
+  <rect width="960" height="640" fill="#050807" />
+  <ellipse cx="500" cy="340" rx="440" ry="260" fill="url(#studioBgGlow)" />
+
+  <!-- Subtle Technical Horizon Grid & Energy Lines -->
+  <g stroke="#174D36" stroke-opacity="0.32" stroke-width="1">
+    <line x1="60" y1="455" x2="900" y2="455" />
+    <line x1="110" y1="490" x2="870" y2="490" />
+    <line x1="180" y1="530" x2="820" y2="530" />
+    <line x1="250" y1="430" x2="120" y2="575" />
+    <line x1="470" y1="430" x2="440" y2="575" />
+    <line x1="680" y1="430" x2="770" y2="575" />
+  </g>
+
+  <!-- Charging Pad Geometry & Neon Energy Arcs -->
+  <ellipse cx="485" cy="456" rx="340" ry="44" fill="url(#underGlow)" filter="url(#softGroundBlur)" />
+  <ellipse cx="485" cy="458" rx="310" ry="30" stroke="#00CC44" stroke-opacity="0.35" stroke-width="1.2" />
+  <ellipse cx="485" cy="458" rx="255" ry="21" stroke="#C1FF00" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="14 8" />
+
+  <!-- Energy Light Trails Behind & Around Vehicle -->
+  <path d="M85 452 C210 448, 360 442, 480 442 C640 442, 770 432, 885 408" stroke="url(#energyTrail)" stroke-width="2" />
+  <path d="M125 466 C260 462, 430 456, 560 454 C700 450, 815 442, 895 426" stroke="#00E676" stroke-opacity="0.4" stroke-width="1.2" />
+  <circle cx="215" cy="454" r="3" fill="#C1FF00" filter="url(#neonBloom)" />
+  <circle cx="772" cy="426" r="2.8" fill="#A8FF00" filter="url(#neonBloom)" />
+
+  <!-- Deep Contact Shadow Beneath Tires & Chassis -->
+  <ellipse cx="490" cy="448" rx="285" ry="24" fill="#020303" opacity="0.95" />
+
+  <!-- MAIN EV BODYWORK (Front Three-Quarter Commercial Electric SUV / Fleet Vehicle) -->
+  <!-- Lower Aero Splitter & Rocker Sill -->
+  <path d="M174 398 L215 415 L445 424 L742 384 L768 358 L740 348 L430 385 L182 372 Z" fill="#060908" stroke="#174D36" stroke-width="1" />
+  <path d="M225 412 L442 420 L735 381" stroke="#00E676" stroke-opacity="0.55" stroke-width="1.6" />
+
+  <!-- Sculpted Main Chassis Silhouette -->
+  <path d="M170 356 C166 326, 178 298, 210 286 L296 254 L368 192 C394 176, 445 170, 520 171 L674 178 C712 182, 744 206, 766 252 L782 316 C784 342, 774 360, 748 372 L670 388 L432 414 L218 404 C184 398, 172 378, 170 356 Z"
+        fill="url(#bodyObsidian)" stroke="#1C2A23" stroke-width="1.5" />
+
+  <!-- Sculpted Hood & Front Fender Creases -->
+  <path d="M188 295 C235 272, 310 260, 412 272 L475 292 L438 350 L212 340 C186 332, 178 312, 188 295 Z"
+        fill="url(#hoodSheen)" />
+  <path d="M214 282 C275 268, 348 268, 418 282" stroke="#2D3D35" stroke-width="1.2" />
+  <path d="M446 312 C535 304, 648 290, 746 266" stroke="#00E676" stroke-opacity="0.28" stroke-width="1.2" />
+  <path d="M465 370 L668 346" stroke="#174D36" stroke-width="1.4" />
+
+  <!-- Greenhouse / Smoked Glass Cockpit + Side Windows -->
+  <path d="M312 252 L378 196 C402 182, 448 178, 514 179 L664 185 C696 189, 718 208, 730 240 L520 264 L312 252 Z"
+        fill="url(#glassTint)" stroke="#23372E" stroke-width="1.2" />
+  <!-- A/B/C Pillars -->
+  <path d="M448 258 L468 182 L482 182 L465 258 Z" fill="#080D0B" />
+  <path d="M582 250 L592 186 L604 186 L595 250 Z" fill="#080D0B" />
+  <path d="M682 242 L684 192 L702 198 L724 238 Z" fill="#080D0B" />
+
+  <!-- Neon Roofline Rim Reflection -->
+  <path d="M308 252 L376 194 C402 178, 450 173, 522 174 L674 181 C706 185, 734 206, 752 240"
+        stroke="url(#neonRimTop)" stroke-width="2" />
+
+  <!-- Sleek Front Grille Shield (EV Closed Aerodynamic Nose) -->
+  <path d="M180 330 L422 342 L416 392 L198 382 C182 374, 177 354, 180 330 Z"
+        fill="#080C0A" stroke="#174D36" stroke-width="1" />
+  <!-- Subtle Active Aero Lower Louvers -->
+  <path d="M210 374 L390 384 M222 384 L378 392" stroke="#174D36" stroke-width="1.2" />
+
+  <!-- Signature Bright Chartreuse & Acid Green LED Lightbar + Blades -->
+  <path d="M178 308 L446 318 L430 326 L180 316 Z" fill="url(#headlightBlade)" filter="url(#neonBloom)" />
+  <path d="M180 310 L214 313 L204 334 L177 328 Z" fill="#F5EEDC" />
+  <path d="M380 316 L444 319 L434 342 L396 340 Z" fill="#C1FF00" filter="url(#neonBloom)" />
+  <path d="M402 322 L438 323" stroke="#F5EEDC" stroke-width="2" />
+
+  <!-- Fender Charging Port Indicator (Deep Neon Green + Emerald) -->
+  <rect x="466" y="302" width="18" height="7" rx="2.5" fill="#0B1410" stroke="#00CC44" stroke-width="1.1" />
+  <line x1="469" y1="305.5" x2="481" y2="305.5" stroke="#00E676" stroke-width="2" filter="url(#neonBloom)" />
+
+  <!-- Side Mirror -->
+  <path d="M442 260 L470 250 L478 263 L446 270 Z" fill="#101814" stroke="#22362C" stroke-width="1" />
+  <line x1="448" y1="262" x2="472" y2="256" stroke="#A8FF00" stroke-opacity="0.7" stroke-width="1.2" />
+
+  <!-- FRONT WHEEL & TIRE ARCH (Three-Quarter Perspective Ellipse) -->
+  <ellipse cx="492" cy="396" rx="58" ry="68" fill="#030504" />
+  <ellipse cx="494" cy="398" rx="51" ry="62" fill="#0B0F0D" stroke="#18261F" stroke-width="2" />
+  <ellipse cx="495" cy="398" rx="36" ry="45" fill="url(#wheelRim)" stroke="#C1FF00" stroke-opacity="0.72" stroke-width="1.6" />
+  <!-- Aero Wheel Spokes -->
+  <g stroke="#293931" stroke-width="3" stroke-linecap="round">
+    <line x1="495" y1="357" x2="495" y2="439" />
+    <line x1="463" y1="382" x2="527" y2="414" />
+    <line x1="463" y1="414" x2="527" y2="382" />
+  </g>
+  <ellipse cx="495" cy="398" rx="11" ry="14" fill="#101814" stroke="#00E676" stroke-width="1.4" />
+  <circle cx="495" cy="398" r="3.5" fill="#C1FF00" />
+  <!-- Neon Caliper -->
+  <path d="M512 375 C520 385, 521 402, 514 415" stroke="#00CC44" stroke-width="3.5" stroke-linecap="round" />
+
+  <!-- REAR WHEEL & TIRE ARCH -->
+  <ellipse cx="708" cy="355" rx="44" ry="52" fill="#030504" />
+  <ellipse cx="709" cy="356" rx="38" ry="46" fill="#0B0F0D" stroke="#18261F" stroke-width="1.8" />
+  <ellipse cx="710" cy="356" rx="26" ry="33" fill="url(#wheelRim)" stroke="#00E676" stroke-opacity="0.65" stroke-width="1.4" />
+  <g stroke="#25342C" stroke-width="2.4" stroke-linecap="round">
+    <line x1="710" y1="326" x2="710" y2="386" />
+    <line x1="687" y1="344" x2="733" y2="368" />
+    <line x1="687" y1="368" x2="733" y2="344" />
+  </g>
+  <ellipse cx="710" cy="356" rx="8" ry="10" fill="#101814" stroke="#C1FF00" stroke-width="1.2" />
+
+  <!-- Subtle Taillight Wrap Accent -->
+  <path d="M760 278 L778 286 L776 296 L756 288 Z" fill="#00E676" fill-opacity="0.7" />
+</svg>

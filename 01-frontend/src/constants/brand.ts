@@ -15,6 +15,8 @@ export const BRAND = {
   assets: {
     logo: "/brand/voltops-logo.svg",
     logoLight: "/brand/voltops-logo-light.svg",
+    logoNeon: "/brand/voltops-logo-neon.svg",
+    evHero: "/assets/voltops-ev-hero.svg",
     symbol: "/brand/voltops-symbol.svg",
     symbolLight: "/brand/voltops-symbol-light.svg",
     wordmark: "/brand/voltops-wordmark.svg",

@@ -3,19 +3,28 @@ import { BRAND } from "@/constants/brand";
 import { cn } from "@/utils/cn";
 
 interface LogoProps {
-  variant?: "dark" | "light";
+  variant?: "dark" | "light" | "neon";
   className?: string;
   height?: number;
 }
 
-export const Logo: React.FC<LogoProps> = ({ variant = "dark", className, height = 38 }) => (
-  <img
-    src={variant === "light" ? BRAND.assets.logoLight : BRAND.assets.logo}
-    alt={BRAND.name}
-    style={{ height }}
-    className={cn("w-auto select-none object-contain", className)}
-  />
-);
+export const Logo: React.FC<LogoProps> = ({ variant = "dark", className, height = 38 }) => {
+  const src =
+    variant === "neon"
+      ? BRAND.assets.logoNeon
+      : variant === "light"
+        ? BRAND.assets.logoLight
+        : BRAND.assets.logo;
+
+  return (
+    <img
+      src={src}
+      alt={BRAND.name}
+      style={{ height }}
+      className={cn("w-auto select-none object-contain", className)}
+    />
+  );
+};
 
 export const LogoSymbol: React.FC<LogoProps> = ({ variant = "dark", className, height = 34 }) => (
   <img

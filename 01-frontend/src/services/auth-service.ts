@@ -1,4 +1,4 @@
-import { apiClient, DEMO_MODE_ENABLED } from "./api-client";
+import { apiClient } from "./api-client";
 
 export interface LoginPayload {
   email: string;
@@ -44,19 +44,6 @@ export interface AuthResult {
 
 export const authService = {
   async login(payload: LoginPayload): Promise<AuthResult> {
-    if (import.meta.env.MODE === "test" && DEMO_MODE_ENABLED && payload.password === "demo-password") {
-      return {
-        authenticated: true,
-        isDemoSession: true,
-        user: {
-          id: "usr-1",
-          name: payload.email.split("@")[0] || "Operator",
-          email: payload.email,
-          role: "Enterprise Operations Admin (Demo Mode)",
-        },
-        message: "Signed into frontend DEMO mode.",
-      };
-    }
     try {
       const response = await apiClient.post<BackendTokenResponse>(
         "/auth/login",
@@ -64,7 +51,7 @@ export const authService = {
           email: payload.email,
           password: payload.password,
         },
-        { timeout: 3000 },
+        { timeout: 5000 },
       );
       return {
         authenticated: true,
@@ -79,25 +66,22 @@ export const authService = {
         message: "Authenticated against FastAPI backend.",
       };
     } catch (err) {
-      if (DEMO_MODE_ENABLED && payload.password === "demo-password") {
-        return {
-          authenticated: true,
-          isDemoSession: true,
-          user: {
-            id: "usr-1",
-            name: payload.email.split("@")[0] || "Operator",
-            email: payload.email,
-            role: "Enterprise Operations Admin (Demo Mode)",
-          },
-          message: "Signed into frontend DEMO mode.",
-        };
-      }
+      const axiosErr = err as {
+        response?: { status?: number; data?: { detail?: string } };
+        message?: string;
+      };
+      const status = axiosErr?.response?.status;
+      const serverDetail = axiosErr?.response?.data?.detail;
       const detail =
-        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ??
-        "Backend authentication failed. Register an account or continue in Demo Mode.";
+        serverDetail ??
+        (status === 401 || status === 403
+          ? "Invalid email address or password."
+          : !axiosErr?.response || status === 502 || status === 503 || status === 504
+            ? "Authentication service is unreachable. Verify the backend API and database are running."
+            : "Authentication failed. Please check your credentials and try again.");
       return {
         authenticated: false,
-        isDemoSession: true,
+        isDemoSession: false,
         user: {
           id: "",
           name: "",

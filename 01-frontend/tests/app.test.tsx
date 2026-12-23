@@ -5,6 +5,8 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { AppProviders } from "@/app/providers/AppProviders";
 import { AppRouter } from "@/app/router/AppRouter";
+import { authService } from "@/services/auth-service";
+import { useAuthStore } from "@/stores/auth-store";
 
 // Mock maplibre-gl in JSDOM since WebGL context is unavailable in unit tests
 vi.mock("maplibre-gl", () => ({
@@ -52,19 +54,80 @@ describe("VoltOps Intelligence Frontend Suite", () => {
     expect(screen.getByText("Today's Energy Cost")).toBeInTheDocument();
   });
 
-  it("validates Login form and signs into Demo Mode", async () => {
+  it("renders Neon Login page, validates inputs, toggles password visibility, and handles backend auth", async () => {
     const user = userEvent.setup();
+    const loginSpy = vi
+      .spyOn(authService, "login")
+      .mockResolvedValueOnce({
+        authenticated: false,
+        isDemoSession: false,
+        user: { id: "", name: "", email: "operator@voltops.io", role: "" },
+        message: "Invalid email address or password.",
+      })
+      .mockResolvedValueOnce({
+        authenticated: true,
+        isDemoSession: false,
+        user: {
+          id: "usr-auth-1",
+          name: "Fleet Operator",
+          email: "operator@voltops.io",
+          role: "admin",
+        },
+        tokenResponse: {
+          access_token: "test-access-token",
+          refresh_token: "test-refresh-token",
+          token_type: "bearer",
+          user: {
+            id: "usr-auth-1",
+            organization_id: "org-1",
+            email: "operator@voltops.io",
+            full_name: "Fleet Operator",
+            role: "admin",
+          },
+        },
+        message: "Authenticated against FastAPI backend.",
+      });
+
     renderAt("/login");
-    const emailInput = screen.getByLabelText(/Work Email/i);
-    await user.clear(emailInput);
+
+    expect(
+      screen.getByText(/Dispatch smarter\. Charge strategically\. Optimize every kilowatt\./i),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Welcome Back/i })).toBeInTheDocument();
+    expect(
+      screen.getByAltText(/Black electric commercial fleet SUV illuminated with neon green energy accents/i),
+    ).toBeInTheDocument();
+
+    const emailInput = screen.getByLabelText(/Email Address/i);
+    const passwordInput = screen.getByLabelText(/^Password/i);
+    const toggleBtn = screen.getByRole("button", { name: /Show password/i });
+
+    expect(passwordInput).toHaveAttribute("type", "password");
+    await user.click(toggleBtn);
+    expect(passwordInput).toHaveAttribute("type", "text");
+    expect(screen.getByRole("button", { name: /Hide password/i })).toBeInTheDocument();
+
     await user.type(emailInput, "invalid-email");
-    await user.click(screen.getByRole("button", { name: /Sign In to Control Plane/i }));
-    expect(await screen.findByText(/Enter a valid corporate email address/i)).toBeInTheDocument();
+    await user.type(passwordInput, "123");
+    await user.click(screen.getByRole("button", { name: /^Sign In$/i }));
+    expect(await screen.findByText(/Enter a valid email address/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Password must be at least 6 characters/i)).toBeInTheDocument();
+    expect(loginSpy).not.toHaveBeenCalled();
 
     await user.clear(emailInput);
     await user.type(emailInput, "operator@voltops.io");
-    await user.click(screen.getByRole("button", { name: /Sign In to Control Plane/i }));
+    await user.clear(passwordInput);
+    await user.type(passwordInput, "wrong-pass");
+    await user.click(screen.getByRole("button", { name: /^Sign In$/i }));
+    expect(await screen.findByText(/Invalid email address or password\./i)).toBeInTheDocument();
+
+    await user.clear(passwordInput);
+    await user.type(passwordInput, "valid-pass-123");
+    await user.click(screen.getByRole("button", { name: /^Sign In$/i }));
     expect(await screen.findByText(/Executive Operations Overview/i)).toBeInTheDocument();
+
+    loginSpy.mockRestore();
+    useAuthStore.getState().signInDemo("elena.vance@greengrid.io");
   });
 
   it("renders 404 page on unknown routes", () => {

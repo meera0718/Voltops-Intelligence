@@ -51,4 +51,12 @@
   --chart-3: #A7B27B;
   --chart-4: #C9B98E;
   --chart-5: #9AA59A;
+
+  /* Neon Auth Surface & Accent Tokens (Login / Register / Forgot Password) */
+  --color-neon-black: #050807;
+  --color-neon-surface: #0A110E;
+  --color-neon-chartreuse: #C1FF00;
+  --color-neon-emerald: #00E676;
+  --color-neon-acid: #A8FF00;
+  --color-neon-deep: #00CC44;
 }

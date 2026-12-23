@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 56" width="280" height="56" fill="none" role="img" aria-label="VoltOps Intelligence Neon Logo">
+  <defs>
+    <linearGradient id="vNeonBolt" x1="22" y1="14" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C1FF00" />
+      <stop offset="60%" stop-color="#A8FF00" />
+      <stop offset="100%" stop-color="#00E676" />
+    </linearGradient>
+    <filter id="softNeon" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <g transform="translate(4, 4)">
+    <rect x="3" y="3" width="42" height="42" rx="11" fill="#0A120E" stroke="#174D36" stroke-width="2" />
+    <rect x="3" y="3" width="42" height="42" rx="11" stroke="#00CC44" stroke-opacity="0.45" stroke-width="1" />
+    <path d="M12.5 14L22.2 35.5L26.2 26.8L20.2 14H12.5Z" fill="#F5EEDC" />
+    <path d="M27.8 14L23.5 23.6H29.2L22.5 36.2L35.5 14H27.8Z" fill="url(#vNeonBolt)" filter="url(#softNeon)" />
+    <circle cx="35.5" cy="14" r="2.2" fill="#C1FF00" />
+  </g>
+  <text
+    x="64"
+    y="29"
+    fill="#F5EEDC"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif"
+    font-size="22"
+    font-weight="800"
+    letter-spacing="2.2"
+  >VOLTOPS</text>
+  <text
+    x="65.5"
+    y="44"
+    fill="#C1FF00"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif"
+    font-size="9.5"
+    font-weight="700"
+    letter-spacing="4.4"
+  >INTELLIGENCE</text>
+</svg>
