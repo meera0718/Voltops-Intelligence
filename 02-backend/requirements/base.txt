@@ -1,0 +1,2 @@
+# VoltOps Intelligence Core Backend Requirements
+-r ../requirements.txt

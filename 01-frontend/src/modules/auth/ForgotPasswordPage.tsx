@@ -17,7 +17,7 @@ const DARK_INPUT_CLASS =
   "h-11 rounded-lg border-[#174D36] bg-[#0A110E] px-3.5 text-sm text-[#F5EEDC] placeholder:text-[#6B8578] transition-colors focus-visible:border-[#C1FF00] focus-visible:ring-2 focus-visible:ring-[#00E676]/40";
 
 export const ForgotPasswordPage: React.FC = () => {
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ sent: boolean; message: string } | null>(null);
   const {
     register,
     handleSubmit,
@@ -27,7 +27,7 @@ export const ForgotPasswordPage: React.FC = () => {
   const onSubmit = async (values: { email: string }) => {
     if (isSubmitting) return;
     const res = await authService.requestPasswordReset(values.email);
-    setNotice(res.message);
+    setNotice(res);
   };
 
   return (
@@ -60,10 +60,14 @@ export const ForgotPasswordPage: React.FC = () => {
 
           {notice && (
             <div
-              role="status"
-              className="rounded-lg border border-[#00CC44]/40 bg-[#0D2F20]/70 px-3.5 py-2.5 text-xs text-[#F5EEDC]"
+              role={notice.sent ? "status" : "alert"}
+              className={`rounded-lg border px-3.5 py-2.5 text-xs ${
+                notice.sent
+                  ? "border-[#00CC44]/40 bg-[#0D2F20]/70 text-[#F5EEDC]"
+                  : "border-[#FF6B6B]/40 bg-[#260D0D]/80 text-[#FFB4B4]"
+              }`}
             >
-              {notice}
+              {notice.message}
             </div>
           )}
 

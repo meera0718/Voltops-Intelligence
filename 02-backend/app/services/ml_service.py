@@ -22,6 +22,7 @@ if ML_SRC not in sys.path:
     sys.path.insert(0, ML_SRC)
 
 from voltops_ml.inference.predictor import (  # noqa: E402
+    forecast_hourly_demand_profile,
     predict_charging_duration,
     predict_delivery_time,
     predict_ev_trip_energy,
@@ -137,3 +138,16 @@ def run_delivery_time_prediction(
 def trigger_training(db: Session, user: User) -> dict[str, Any]:
     trained = train_all_supported_models(db, MlModel, user.organization_id)
     return {"trained_models": trained}
+
+
+def run_demand_forecasts(
+    db: Session,
+    historical_hourly_baseline: list[dict[str, float]] | None = None,
+    day_of_week: int = 2,
+) -> dict[str, Any]:
+    return forecast_hourly_demand_profile(
+        historical_hourly_baseline=historical_hourly_baseline,
+        day_of_week=day_of_week,
+        db=db,
+        MlModelCls=MlModel,
+    )

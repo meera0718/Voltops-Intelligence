@@ -443,7 +443,24 @@ VoltOps has implemented substantial foundations across its backend, frontend, op
 | Machine Learning | Four predictive model pipelines with validation |
 | Real-Time Layer | WebSocket event infrastructure |
 | Infrastructure | Docker Compose and monitoring configuration |
-| Testing | Backend, frontend and engine test suites |
+| Testing | 22 pytest suites (unit, auth, integration, security, E2E) + 14 Vitest specs |
+
+## 10.1 Verified Local Development Startup
+
+```powershell
+# 1. Start PostgreSQL (PostGIS) & Redis
+docker compose up -d postgres redis
+
+# 2. Apply Alembic migrations (head: c3a9d812e4f0)
+02-backend\.venv\Scripts\alembic.exe -c 02-backend\alembic.ini upgrade head
+
+# 3. Seed an initial development administrator (supply credentials via env or CLI)
+02-backend\.venv\Scripts\python.exe 10-scripts\utilities\seed_dev_admin.py --email dev-admin@voltops.io --role org_admin
+
+# 4. Run Backend (http://localhost:8000) & Frontend (http://localhost:5173)
+02-backend\.venv\Scripts\uvicorn.exe app.main:app --app-dir 02-backend --host 0.0.0.0 --port 8000
+cd 01-frontend; npm run dev -- --host 0.0.0.0 --port 5173
+```
 
 ### Predictive model validation
 

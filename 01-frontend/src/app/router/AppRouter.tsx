@@ -5,6 +5,8 @@ import { ForgotPasswordPage } from "@/modules/auth/ForgotPasswordPage";
 import { LoginPage } from "@/modules/auth/LoginPage";
 import { NotFoundPage } from "@/modules/auth/NotFoundPage";
 import { RegisterPage } from "@/modules/auth/RegisterPage";
+import { ResetPasswordPage } from "@/modules/auth/ResetPasswordPage";
+import { VerifyEmailPage } from "@/modules/auth/VerifyEmailPage";
 import { DepotEnergyDashboard } from "@/modules/dashboard/DepotEnergyDashboard";
 import { LiveFleetOperationsDashboard } from "@/modules/dashboard/LiveFleetOperationsDashboard";
 import { OptimizationRoiDashboard } from "@/modules/dashboard/OptimizationRoiDashboard";
@@ -24,11 +26,15 @@ import { EnergyOverviewPage } from "@/modules/energy/EnergyOverviewPage";
 import { TariffsPage } from "@/modules/energy/TariffsPage";
 import { DecisionIntelligencePage } from "@/modules/optimization/DecisionIntelligencePage";
 import { OptimizationCenterPage } from "@/modules/optimization/OptimizationCenterPage";
+import { ScenarioPlanningPage } from "@/modules/optimization/ScenarioPlanningPage";
 import { ChaosModePage } from "@/modules/simulation/ChaosModePage";
 import { DigitalTwinPage } from "@/modules/simulation/DigitalTwinPage";
 import { SimulationHistoryPage } from "@/modules/simulation/SimulationHistoryPage";
+import { AdvancedAnalyticsPage } from "@/modules/analytics/AdvancedAnalyticsPage";
 import { AnalyticsPage } from "@/modules/analytics/AnalyticsPage";
+import { FinancialIntelligencePage } from "@/modules/analytics/FinancialIntelligencePage";
 import { ReportsPage } from "@/modules/analytics/ReportsPage";
+import { AdministrationPage } from "@/modules/settings/AdministrationPage";
 import { OrganizationSettingsPage } from "@/modules/settings/OrganizationSettingsPage";
 import { SettingsPage } from "@/modules/settings/SettingsPage";
 import { UsersSettingsPage } from "@/modules/settings/UsersSettingsPage";
@@ -39,6 +45,8 @@ export const AppRouter: React.FC = () => (
     <Route path="/login" element={<LoginPage />} />
     <Route path="/register" element={<RegisterPage />} />
     <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+    <Route path="/reset-password" element={<ResetPasswordPage />} />
+    <Route path="/verify-email" element={<VerifyEmailPage />} />
 
     <Route path="/app" element={<AppLayout />}>
       <Route index element={<Navigate to="/app/overview" replace />} />
@@ -77,6 +85,7 @@ export const AppRouter: React.FC = () => (
 
       {/* Optimization */}
       <Route path="optimization" element={<OptimizationCenterPage />} />
+      <Route path="optimization/scenario-planning" element={<ScenarioPlanningPage />} />
       <Route path="optimization/:runId" element={<DecisionIntelligencePage />} />
 
       {/* Simulation */}
@@ -86,10 +95,13 @@ export const AppRouter: React.FC = () => (
 
       {/* Analytics & Reports */}
       <Route path="analytics" element={<AnalyticsPage />} />
+      <Route path="analytics/advanced" element={<AdvancedAnalyticsPage />} />
+      <Route path="analytics/financial-intelligence" element={<FinancialIntelligencePage />} />
       <Route path="reports" element={<ReportsPage />} />
 
       {/* Settings */}
       <Route path="settings" element={<SettingsPage />} />
+      <Route path="settings/administration" element={<AdministrationPage />} />
       <Route path="settings/users" element={<UsersSettingsPage />} />
       <Route path="settings/organization" element={<OrganizationSettingsPage />} />
     </Route>

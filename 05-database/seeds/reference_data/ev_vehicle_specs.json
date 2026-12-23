@@ -1,0 +1,30 @@
+[
+  {
+    "category": "two_wheeler",
+    "typical_battery_kwh": 3.4,
+    "efficiency_kwh_per_km": 0.045,
+    "max_charging_power_kw": 3.3,
+    "payload_capacity_kg": 150
+  },
+  {
+    "category": "three_wheeler",
+    "typical_battery_kwh": 10.5,
+    "efficiency_kwh_per_km": 0.095,
+    "max_charging_power_kw": 7.4,
+    "payload_capacity_kg": 500
+  },
+  {
+    "category": "van",
+    "typical_battery_kwh": 70.0,
+    "efficiency_kwh_per_km": 0.34,
+    "max_charging_power_kw": 50.0,
+    "payload_capacity_kg": 1100
+  },
+  {
+    "category": "truck",
+    "typical_battery_kwh": 180.0,
+    "efficiency_kwh_per_km": 0.85,
+    "max_charging_power_kw": 120.0,
+    "payload_capacity_kg": 4500
+  }
+]

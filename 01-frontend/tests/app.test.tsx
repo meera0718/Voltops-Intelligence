@@ -241,4 +241,140 @@ describe("VoltOps Intelligence Frontend Suite", () => {
     await user.selectOptions(modeSelect, "DEMO");
     expect(screen.getByText(/WS: OFFLINE/i)).toBeInTheDocument();
   });
+
+  it("renders Phase 4-8 enterprise screens (Advanced Analytics, Financial Intelligence, Scenario Planning, Administration, Reports)", async () => {
+    renderAt("/app/analytics/advanced");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Advanced Analytics & Predictive Intelligence/i }),
+    ).toBeInTheDocument();
+
+    renderAt("/app/analytics/financial-intelligence");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Financial Intelligence & ROI/i }),
+    ).toBeInTheDocument();
+
+    renderAt("/app/optimization/scenario-planning");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Advanced Scenario Planning & Decision Intelligence/i }),
+    ).toBeInTheDocument();
+
+    renderAt("/app/settings/administration");
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Enterprise Governance & Administration/i }),
+    ).toBeInTheDocument();
+
+    renderAt("/app/reports");
+    expect(await screen.findByText(/Predictive Model Performance Report/i)).toBeInTheDocument();
+  });
+
+  it("renders interactive 5-category 360 EV Showcase, hotspots, dynamic specs, and controls on /login", async () => {
+    window.sessionStorage.removeItem("voltops_showcase_category");
+    const user = userEvent.setup();
+    renderAt("/login");
+
+    expect(await screen.findByText(/EXPLORE THE ELECTRIC FLEET/i)).toBeInTheDocument();
+    expect(screen.getByText(/Powered by Intelligent Energy Optimization/i)).toBeInTheDocument();
+    expect(screen.getByText(/Every vehicle has a journey\. VoltOps makes every journey intelligent\./i)).toBeInTheDocument();
+
+    const carImg = (await screen.findByAltText(/VoltOps Aero EV Fastback \(Electric Car\) showcase/i)) as HTMLImageElement;
+    expect(carImg.getAttribute("src")).toContain("voltops-ev-car.svg");
+
+    // Inspect hotspot & spec dialog on Car
+    await user.click(screen.getByRole("button", { name: /Inspect Battery hotspot/i }));
+    expect(await screen.findByText(/62 kWh Floor Pack/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Inspect Electric Car/i }));
+    expect(await screen.findByRole("dialog", { name: /VoltOps Aero EV Fastback specifications/i })).toBeInTheDocument();
+    expect(screen.getByText(/Illustrative Demo Specifications/i)).toBeInTheDocument();
+    expect(screen.getByText("62 kWh")).toBeInTheDocument();
+    expect(screen.getByText("340 km")).toBeInTheDocument();
+
+    // Switch across all 5 distinct EV categories and verify distinct models & specs
+    await user.click(screen.getByRole("tab", { name: /Select Electric Scooter/i }));
+    const scooterImg = (await screen.findByAltText(/VoltOps Metro E-Scooter \(Electric Scooter\) showcase/i)) as HTMLImageElement;
+    expect(scooterImg.getAttribute("src")).toContain("voltops-ev-scooter.svg");
+    expect(screen.getByText("3.4 kWh")).toBeInTheDocument();
+    expect(screen.getByText("115 km")).toBeInTheDocument();
+    expect(window.sessionStorage.getItem("voltops_showcase_category")).toBe("scooter");
+
+    await user.click(screen.getByRole("tab", { name: /Select Electric Bike/i }));
+    expect(((await screen.findByAltText(/VoltOps Torque E-Moto \(Electric Bike\) showcase/i)) as HTMLImageElement).getAttribute("src")).toContain("voltops-ev-bike.svg");
+    expect(screen.getByText("6.0 kWh")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: /Select Electric Auto/i }));
+    expect(((await screen.findByAltText(/VoltOps Trike EV-Auto \(Electric Auto\) showcase/i)) as HTMLImageElement).getAttribute("src")).toContain("voltops-ev-auto.svg");
+    expect(screen.getByText("10.5 kWh")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: /Select Electric Lorry/i }));
+    expect(((await screen.findByAltText(/VoltOps Heavy E-Lorry \(Electric Lorry\) showcase/i)) as HTMLImageElement).getAttribute("src")).toContain("voltops-ev-lorry.svg");
+    expect(screen.getByText("180 kWh")).toBeInTheDocument();
+
+    // Close closes the dialog and resumes 360 rotation
+    await user.click(screen.getByRole("button", { name: /Close EV specification panel/i }));
+    expect(screen.queryByRole("dialog", { name: /VoltOps Heavy E-Lorry specifications/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Pause 360 rotation/i })).toBeInTheDocument();
+
+    // Manual pause & resume controls
+    await user.click(screen.getByRole("button", { name: /Pause 360 rotation/i }));
+    expect(screen.getByRole("button", { name: /Resume 360 rotation/i })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Resume 360 rotation/i }));
+
+    // Drag rotates without opening modal; tap (short distance) opens modal
+    const region = screen.getByRole("region", { name: /Interactive 360-degree Electric Lorry showcase/i });
+    fireEvent.pointerDown(region, { clientX: 100, clientY: 100, pointerId: 1 });
+    fireEvent.pointerMove(region, { clientX: 160, clientY: 100, pointerId: 1 });
+    fireEvent.pointerUp(region, { clientX: 160, clientY: 100, pointerId: 1 });
+    expect(screen.queryByRole("dialog", { name: /VoltOps Heavy E-Lorry specifications/i })).not.toBeInTheDocument();
+
+    fireEvent.pointerDown(region, { clientX: 120, clientY: 120, pointerId: 2 });
+    fireEvent.pointerUp(region, { clientX: 121, clientY: 120, pointerId: 2 });
+    expect(await screen.findByRole("dialog", { name: /VoltOps Heavy E-Lorry specifications/i })).toBeInTheDocument();
+
+    // Honest Continue with Google notice when unconfigured
+    await user.click(screen.getByRole("button", { name: /Continue with Google/i }));
+    expect(await screen.findByText(/Google OAuth is not configured on the backend/i)).toBeInTheDocument();
+  });
+
+  it("enforces registration confirm-password and terms validation and renders reset/verify pages", async () => {
+    const user = userEvent.setup();
+    renderAt("/register");
+
+    await user.type(screen.getByLabelText(/Full Name/i), "Alex Mercer");
+    await user.type(screen.getByLabelText(/Organization Name/i), "VoltFleet Operations");
+    await user.type(screen.getByLabelText(/Work Email/i), "alex@voltfleet.com");
+    await user.type(screen.getByLabelText(/^Password/i), "VoltOps2026!");
+    await user.type(screen.getByLabelText(/Confirm Password/i), "Mismatch123!");
+    await user.click(screen.getByRole("button", { name: /Create Account/i }));
+
+    expect(await screen.findByText(/Passwords do not match/i)).toBeInTheDocument();
+    expect(screen.getByText(/Please accept the Terms & Privacy Policy/i)).toBeInTheDocument();
+
+    renderAt("/reset-password");
+    expect(await screen.findByText(/Missing password reset token/i)).toBeInTheDocument();
+
+    renderAt("/verify-email");
+    expect(await screen.findByText(/No verification token supplied in link/i)).toBeInTheDocument();
+  });
+
+  it("respects prefers-reduced-motion on interactive EV showcase", async () => {
+    const origMatchMedia = window.matchMedia;
+    window.matchMedia = (query: string) =>
+      ({
+        matches: query.includes("prefers-reduced-motion"),
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }) as MediaQueryList;
+
+    try {
+      renderAt("/login");
+      expect(await screen.findByText(/Reduced motion active/i)).toBeInTheDocument();
+    } finally {
+      window.matchMedia = origMatchMedia;
+    }
+  });
 });

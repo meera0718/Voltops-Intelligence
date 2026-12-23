@@ -3,44 +3,80 @@ import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
 import { Logo } from "@/components/common/Logo";
 import { FormField } from "@/components/forms/FormField";
 import { Input } from "@/components/ui/Input";
 import { authService } from "@/services/auth-service";
 import { useAuthStore } from "@/stores/auth-store";
+import { GoogleSignInButton } from "./components/GoogleSignInButton";
+import { DARK_AUTH_INPUT_CLASS, PasswordField } from "./components/PasswordField";
 
-const registerSchema = z.object({
-  name: z.string().min(2, "Full name is required."),
-  organizationName: z.string().min(2, "Organization name is required."),
-  email: z.string().email("Valid email required."),
-  password: z.string().min(8, "Password must be at least 8 characters."),
-});
+const registerSchema = z
+  .object({
+    name: z.string().trim().min(2, "Full name is required."),
+    organizationName: z.string().trim().min(2, "Organization name is required."),
+    email: z.string().trim().email("Valid email required."),
+    password: z
+      .string()
+      .min(8, "Password must be at least 8 characters.")
+      .regex(/[A-Za-z]/, "Password must include at least one letter.")
+      .regex(/\d/, "Password must include at least one number."),
+    confirmPassword: z.string(),
+    acceptTerms: z.boolean().refine((val) => val === true, {
+      message: "You must accept the Terms and Privacy Policy.",
+    }),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match.",
+  });
 
 type RegisterValues = z.infer<typeof registerSchema>;
-
-const DARK_INPUT_CLASS =
-  "h-10 rounded-lg border-[#174D36] bg-[#0A110E] px-3.5 text-sm text-[#F5EEDC] placeholder:text-[#6B8578] transition-colors focus-visible:border-[#C1FF00] focus-visible:ring-2 focus-visible:ring-[#00E676]/40";
 
 export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
   const setAuthenticatedSession = useAuthStore((s) => s.setAuthenticatedSession);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [showPassword, setShowPassword] = useState(false);
+  const [statusNotice, setStatusNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pendingVerification, setPendingVerification] = useState(false);
+
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterValues>({ resolver: zodResolver(registerSchema) });
+  } = useForm<RegisterValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { acceptTerms: false },
+  });
 
   const onSubmit = async (values: RegisterValues) => {
     if (isSubmitting) return;
-    setStatusMessage(null);
-    const res = await authService.register(values);
-    setStatusMessage(res.message);
-    if (res.accepted && res.tokenResponse) {
+    setStatusNotice(null);
+    const res = await authService.register({
+      name: values.name,
+      organizationName: values.organizationName,
+      email: values.email,
+      password: values.password,
+      acceptTerms: values.acceptTerms,
+      role: "analyst",
+    });
+
+    if (!res.accepted) {
+      setStatusNotice({ ok: false, text: res.message });
+      return;
+    }
+
+    if (res.requiresEmailVerification) {
+      setPendingVerification(true);
+      setStatusNotice({ ok: true, text: res.message });
+      return;
+    }
+
+    if (res.tokenResponse) {
       setAuthenticatedSession(res.tokenResponse);
-      navigate("/app/overview");
+      navigate("/app/overview", { replace: true });
+    } else {
+      setStatusNotice({ ok: true, text: res.message });
     }
   };
 
@@ -56,7 +92,7 @@ export const RegisterPage: React.FC = () => {
         }}
       />
 
-      <div className="voltops-auth-enter relative z-10 w-full max-w-[440px]">
+      <div className="voltops-auth-enter relative z-10 w-full max-w-[460px]">
         <div className="flex justify-center">
           <Logo variant="neon" height={44} />
         </div>
@@ -74,95 +110,116 @@ export const RegisterPage: React.FC = () => {
             </p>
           </div>
 
-          {statusMessage && (
+          {statusNotice && (
             <div
-              role="status"
-              className="rounded-lg border border-[#00CC44]/40 bg-[#0D2F20]/70 px-3.5 py-2.5 text-xs text-[#F5EEDC]"
+              role={statusNotice.ok ? "status" : "alert"}
+              className={`flex items-start gap-2 rounded-lg border px-3.5 py-2.5 text-xs ${
+                statusNotice.ok
+                  ? "border-[#00E676]/45 bg-[#0D2F20]/80 text-[#F5EEDC]"
+                  : "border-[#FF6B6B]/40 bg-[#260D0D]/80 text-[#FFB4B4]"
+              }`}
             >
-              {statusMessage}
+              {statusNotice.ok && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#C1FF00]" />}
+              <span>{statusNotice.text}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5" noValidate>
-            <FormField label="Full Name" htmlFor="reg-name" error={errors.name?.message} tone="dark" required>
-              <Input
-                id="reg-name"
-                placeholder="Elena Vance"
-                className={DARK_INPUT_CLASS}
-                {...register("name")}
-              />
-            </FormField>
-            <FormField
-              label="Organization Name"
-              htmlFor="reg-org"
-              error={errors.organizationName?.message}
-              tone="dark"
-              required
-            >
-              <Input
-                id="reg-org"
-                placeholder="GreenGrid Logistics"
-                className={DARK_INPUT_CLASS}
-                {...register("organizationName")}
-              />
-            </FormField>
-            <FormField
-              label="Email Address"
-              htmlFor="reg-email"
-              error={errors.email?.message}
-              tone="dark"
-              required
-            >
-              <Input
-                id="reg-email"
-                type="email"
-                placeholder="operator@enterprise-ev.com"
-                className={DARK_INPUT_CLASS}
-                {...register("email")}
-              />
-            </FormField>
-            <FormField
-              label="Password"
-              htmlFor="reg-password"
-              error={errors.password?.message}
-              tone="dark"
-              required
-            >
-              <div className="relative">
-                <Input
+          {!pendingVerification && (
+            <>
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5" noValidate>
+                <FormField label="Full Name" htmlFor="reg-name" error={errors.name?.message} tone="dark" required>
+                  <Input
+                    id="reg-name"
+                    placeholder="Alex Mercer"
+                    className={DARK_AUTH_INPUT_CLASS}
+                    {...register("name")}
+                  />
+                </FormField>
+                <FormField
+                  label="Organization Name"
+                  htmlFor="reg-org"
+                  error={errors.organizationName?.message}
+                  tone="dark"
+                  required
+                >
+                  <Input
+                    id="reg-org"
+                    placeholder="VoltFleet Operations"
+                    className={DARK_AUTH_INPUT_CLASS}
+                    {...register("organizationName")}
+                  />
+                </FormField>
+                <FormField
+                  label="Work Email / Gmail"
+                  htmlFor="reg-email"
+                  error={errors.email?.message}
+                  tone="dark"
+                  required
+                >
+                  <Input
+                    id="reg-email"
+                    type="email"
+                    placeholder="operator@enterprise-ev.com"
+                    className={DARK_AUTH_INPUT_CLASS}
+                    {...register("email")}
+                  />
+                </FormField>
+
+                <PasswordField
                   id="reg-password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Minimum 8 characters"
-                  className={`${DARK_INPUT_CLASS} pr-11`}
+                  label="Password"
+                  placeholder="Min 8 chars, letters + number"
+                  error={errors.password?.message}
                   {...register("password")}
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  aria-pressed={showPassword}
-                  className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg text-[#8FA89B] transition-colors hover:text-[#00E676] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1FF00]"
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </FormField>
+                <PasswordField
+                  id="reg-confirm-password"
+                  label="Confirm Password"
+                  placeholder="Re-enter password"
+                  error={errors.confirmPassword?.message}
+                  {...register("confirmPassword")}
+                />
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="voltops-neon-cta mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#C1FF00] px-4 text-sm font-bold tracking-wide text-[#050807] hover:bg-[#A8FF00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E676] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  <span>Creating Workspace...</span>
-                </>
-              ) : (
-                <span>Register Workspace</span>
-              )}
-            </button>
-          </form>
+                <div className="space-y-1 pt-1">
+                  <label className="flex cursor-pointer items-start gap-2.5 text-xs text-[#C4D6CC] select-none">
+                    <input
+                      type="checkbox"
+                      aria-label="Accept Terms and Privacy Policy"
+                      className="mt-0.5 h-4 w-4 rounded border-[#174D36] bg-[#0A110E] accent-[#C1FF00] focus:ring-2 focus:ring-[#00E676]"
+                      {...register("acceptTerms")}
+                    />
+                    <span>
+                      I accept the VoltOps{" "}
+                      <span className="font-semibold text-[#C1FF00]">Terms of Service</span> and{" "}
+                      <span className="font-semibold text-[#C1FF00]">Privacy Policy</span>.
+                    </span>
+                  </label>
+                  {errors.acceptTerms?.message && (
+                    <p role="alert" className="text-[11px] font-medium text-[#FF8A80]">
+                      {errors.acceptTerms.message}
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="voltops-neon-cta mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#C1FF00] px-4 text-sm font-bold tracking-wide text-[#050807] hover:bg-[#A8FF00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E676] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      <span>Creating Workspace...</span>
+                    </>
+                  ) : (
+                    <span>Create Account</span>
+                  )}
+                </button>
+              </form>
+
+              <GoogleSignInButton />
+            </>
+          )}
 
           <p className="border-t border-[#174D36]/50 pt-4 text-center text-xs text-[#9BB5A7]">
             Already have an account?{" "}

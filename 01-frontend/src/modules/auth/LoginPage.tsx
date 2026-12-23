@@ -1,15 +1,21 @@
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { Logo } from "@/components/common/Logo";
 import { FormField } from "@/components/forms/FormField";
 import { Input } from "@/components/ui/Input";
 import { BRAND } from "@/constants/brand";
 import { authService } from "@/services/auth-service";
 import { useAuthStore } from "@/stores/auth-store";
+import { GoogleSignInButton } from "./components/GoogleSignInButton";
+import { DARK_AUTH_INPUT_CLASS, PasswordField } from "./components/PasswordField";
+
+const LazyEVShowcase3D = React.lazy(() =>
+  import("./components/EVShowcase3D").then((m) => ({ default: m.EVShowcase3D })),
+);
 
 const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid email address."),
@@ -19,9 +25,6 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
-const DARK_INPUT_CLASS =
-  "h-11 rounded-lg border-[#174D36] bg-[#0A110E] px-3.5 text-sm text-[#F5EEDC] placeholder:text-[#6B8578] transition-colors focus-visible:border-[#C1FF00] focus-visible:ring-2 focus-visible:ring-[#00E676]/40";
-
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -29,7 +32,6 @@ export const LoginPage: React.FC = () => {
   const accessToken = useAuthStore((s) => s.accessToken);
   const setAuthenticatedSession = useAuthStore((s) => s.setAuthenticatedSession);
   const [serverNotice, setServerNotice] = useState<string | null>(null);
-  const [showPassword, setShowPassword] = useState(false);
 
   const destination =
     (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || "/app/overview";
@@ -69,7 +71,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="relative flex min-h-screen w-full overflow-x-hidden bg-[#050807] text-[#F5EEDC]">
+    <div className="relative flex min-h-screen w-full flex-col overflow-x-hidden bg-[#050807] text-[#F5EEDC] md:flex-row">
       {/* Subtle architectural dark grid + controlled forest/neon ambient lighting */}
       <div
         aria-hidden="true"
@@ -82,7 +84,7 @@ export const LoginPage: React.FC = () => {
       />
 
       {/* Left / Central Content Area: Logo -> Quote -> Login Form */}
-      <main className="relative z-10 flex w-full flex-col items-center justify-center px-5 py-10 sm:px-10 md:w-[56%] lg:w-[48%] lg:px-14">
+      <main className="relative z-10 flex w-full flex-col items-center justify-center px-5 py-10 sm:px-10 md:w-[52%] lg:w-[46%] lg:px-12">
         <div className="voltops-auth-enter w-full max-w-[420px]">
           {/* 1. Centered VoltOps Logo */}
           <div className="flex justify-center">
@@ -133,40 +135,20 @@ export const LoginPage: React.FC = () => {
                   type="email"
                   autoComplete="email"
                   placeholder="operator@enterprise-ev.com"
-                  className={DARK_INPUT_CLASS}
+                  className={DARK_AUTH_INPUT_CLASS}
                   aria-invalid={Boolean(errors.email)}
                   {...register("email")}
                 />
               </FormField>
 
-              <FormField
+              <PasswordField
+                id="login-password"
                 label="Password"
-                htmlFor="login-password"
+                autoComplete="current-password"
+                placeholder="Enter your password"
                 error={errors.password?.message}
-                tone="dark"
-                required
-              >
-                <div className="relative">
-                  <Input
-                    id="login-password"
-                    type={showPassword ? "text" : "password"}
-                    autoComplete="current-password"
-                    placeholder="Enter your password"
-                    className={`${DARK_INPUT_CLASS} pr-11`}
-                    aria-invalid={Boolean(errors.password)}
-                    {...register("password")}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    aria-pressed={showPassword}
-                    className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-lg text-[#8FA89B] transition-colors hover:text-[#00E676] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1FF00]"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </FormField>
+                {...register("password")}
+              />
 
               <div className="flex items-center justify-between pt-0.5 text-xs">
                 <label className="inline-flex cursor-pointer items-center gap-2 text-[#C4D6CC] select-none">
@@ -202,6 +184,10 @@ export const LoginPage: React.FC = () => {
               </button>
             </form>
 
+            <div className="mt-4">
+              <GoogleSignInButton destination={destination} />
+            </div>
+
             <p className="mt-6 border-t border-[#174D36]/50 pt-4 text-center text-xs text-[#9BB5A7]">
               New organization?{" "}
               <Link
@@ -215,40 +201,24 @@ export const LoginPage: React.FC = () => {
         </div>
       </main>
 
-      {/* Right-Side EV Vehicle Visual (hidden on mobile, compact on tablet, expansive on desktop) */}
+      {/* Right-Side Interactive 360° EV Vehicle Showcase (stacks cleanly below form on mobile) */}
       <aside
-        aria-label="VoltOps Electric Fleet Showcase"
-        className="relative hidden items-center justify-center overflow-hidden border-l border-[#174D36]/40 bg-[#050807] md:flex md:w-[44%] lg:w-[52%]"
+        aria-label="VoltOps Interactive 360 Electric Fleet Showcase"
+        className="relative flex w-full items-center justify-center overflow-hidden border-t border-[#174D36]/40 bg-[#050807] md:w-[48%] md:border-l md:border-t-0 lg:w-[54%]"
       >
-        {/* Subtle geometric energy rings & forest-emerald ambient backdrop */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 75% 60% at 55% 52%, rgba(23, 77, 54, 0.34) 0%, rgba(0, 230, 118, 0.08) 45%, rgba(5, 8, 7, 0.96) 80%)",
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-10 top-10 h-2 w-2 rounded-full bg-[#A8FF00] shadow-[0_0_16px_#A8FF00]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-14 left-12 h-1.5 w-1.5 rounded-full bg-[#00E676] shadow-[0_0_14px_#00E676]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-1/4 h-px bg-gradient-to-r from-transparent via-[#00CC44]/25 to-transparent"
-        />
-
-        <div className="relative z-10 flex w-full max-w-[780px] items-center justify-center px-4 lg:px-8">
-          <img
-            src={BRAND.assets.evHero}
-            alt="Black electric commercial fleet SUV illuminated with neon green energy accents"
-            className="h-auto w-full select-none object-contain drop-shadow-[0_20px_50px_rgba(0,230,118,0.12)]"
-          />
-        </div>
+        <Suspense
+          fallback={
+            <div className="flex w-full max-w-[680px] flex-col items-center justify-center px-6 py-10">
+              <img
+                src={BRAND.assets.evHero}
+                alt="Black electric commercial fleet SUV illuminated with neon green energy accents"
+                className="h-auto w-full select-none object-contain"
+              />
+            </div>
+          }
+        >
+          <LazyEVShowcase3D />
+        </Suspense>
       </aside>
     </div>
   );

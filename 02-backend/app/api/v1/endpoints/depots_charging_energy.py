@@ -431,3 +431,22 @@ def mark_notification_read(
     n.is_read = True
     db.commit()
     return {"id": str(n.id), "is_read": True}
+
+
+@router.post("/notifications/read-all")
+def mark_all_notifications_read(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    rows = list(
+        db.scalars(
+            select(Notification).where(
+                Notification.organization_id == current_user.organization_id,
+                Notification.is_read.is_(False),
+            )
+        )
+    )
+    for row in rows:
+        row.is_read = True
+    db.commit()
+    return {"marked_read": len(rows)}

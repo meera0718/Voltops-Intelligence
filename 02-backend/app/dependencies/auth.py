@@ -58,9 +58,90 @@ def get_optional_current_user(
     return user if user and user.is_active else None
 
 
+ROLE_EQUIVALENCE: dict[str, set[str]] = {
+    "super_admin": {"super_admin", "org_admin", "admin", "fleet_manager", "dispatcher", "depot_manager", "energy_manager", "analyst"},
+    "org_admin": {"org_admin", "admin", "fleet_manager", "dispatcher", "depot_manager", "energy_manager", "analyst"},
+    "admin": {"org_admin", "admin", "fleet_manager", "dispatcher", "depot_manager", "energy_manager", "analyst"},
+    "fleet_manager": {"fleet_manager", "dispatcher", "analyst"},
+    "dispatcher": {"fleet_manager", "dispatcher", "analyst"},
+    "depot_manager": {"depot_manager", "energy_manager", "analyst"},
+    "energy_manager": {"depot_manager", "energy_manager", "analyst"},
+    "analyst": {"analyst"},
+    "viewer": {"viewer"},
+}
+
+ROLE_PERMISSIONS: dict[str, set[str]] = {
+    "super_admin": {
+        "platform:admin",
+        "org:manage",
+        "users:manage",
+        "audit:read",
+        "fleet:read",
+        "fleet:write",
+        "orders:write",
+        "depot:write",
+        "tariff:write",
+        "tariff:approve",
+        "optimization:run",
+        "simulation:run",
+        "analytics:read",
+        "reports:export",
+    },
+    "org_admin": {
+        "org:manage",
+        "users:manage",
+        "audit:read",
+        "fleet:read",
+        "fleet:write",
+        "orders:write",
+        "depot:write",
+        "tariff:write",
+        "tariff:approve",
+        "optimization:run",
+        "simulation:run",
+        "analytics:read",
+        "reports:export",
+    },
+    "fleet_manager": {
+        "fleet:read",
+        "fleet:write",
+        "orders:write",
+        "optimization:run",
+        "simulation:run",
+        "analytics:read",
+        "reports:export",
+    },
+    "depot_manager": {
+        "fleet:read",
+        "depot:write",
+        "tariff:write",
+        "tariff:approve",
+        "optimization:run",
+        "simulation:run",
+        "analytics:read",
+        "reports:export",
+    },
+    "analyst": {"fleet:read", "analytics:read", "optimization:run", "simulation:run", "reports:export"},
+    "viewer": {"fleet:read", "analytics:read"},
+}
+ROLE_PERMISSIONS["admin"] = ROLE_PERMISSIONS["org_admin"]
+ROLE_PERMISSIONS["dispatcher"] = ROLE_PERMISSIONS["fleet_manager"]
+ROLE_PERMISSIONS["energy_manager"] = ROLE_PERMISSIONS["depot_manager"]
+
+
+def effective_roles_for(role: str) -> set[str]:
+    return ROLE_EQUIVALENCE.get(role, {role})
+
+
+def permissions_for_role(role: str) -> set[str]:
+    return ROLE_PERMISSIONS.get(role, set())
+
+
 def require_roles(*allowed_roles: str) -> Callable[[User], User]:
+    allowed_set = set(allowed_roles)
+
     def _role_guard(current_user: User = Depends(get_current_user)) -> User:
-        if current_user.role not in allowed_roles:
+        if not (effective_roles_for(current_user.role) & allowed_set):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"Role '{current_user.role}' is not authorized. Required: {', '.join(allowed_roles)}.",
@@ -68,6 +149,21 @@ def require_roles(*allowed_roles: str) -> Callable[[User], User]:
         return current_user
 
     return _role_guard
+
+
+def require_permissions(*required_perms: str) -> Callable[[User], User]:
+    req_set = set(required_perms)
+
+    def _perm_guard(current_user: User = Depends(get_current_user)) -> User:
+        user_perms = permissions_for_role(current_user.role)
+        if not req_set.issubset(user_perms):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Role '{current_user.role}' lacks required permissions: {', '.join(sorted(req_set - user_perms))}.",
+            )
+        return current_user
+
+    return _perm_guard
 
 
 def record_audit_log(

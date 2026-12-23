@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420" fill="none">
+  <rect width="720" height="420" fill="#050807"/>
+  <ellipse cx="360" cy="364" rx="260" ry="22" fill="#174D36" fill-opacity="0.35" stroke="#00E676" stroke-opacity="0.45" stroke-width="1.5"/>
+  <path d="M225 305 L340 305 L395 170 L435 170 L395 315 L235 315 Z" fill="#0B1310" stroke="#00E676" stroke-width="3"/><path d="M195 250 Q235 225 310 245 L335 295 L185 295 Z" fill="#174D36" stroke="#A8FF00" stroke-width="2"/><circle cx="220" cy="322" r="44" fill="#050807" stroke="#C1FF00" stroke-width="4"/><circle cx="470" cy="322" r="44" fill="#050807" stroke="#C1FF00" stroke-width="4"/><line x1="408" y1="168" x2="455" y2="295" stroke="#00E676" stroke-width="8" stroke-linecap="round"/>
+  <text x="360" y="54" fill="#C1FF00" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700" letter-spacing="3" text-anchor="middle">VOLTOPS ELECTRIC SCOOTER</text>
+</svg>

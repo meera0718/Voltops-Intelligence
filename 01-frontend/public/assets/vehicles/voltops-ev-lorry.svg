@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420" fill="none">
+  <rect width="720" height="420" fill="#050807"/>
+  <ellipse cx="360" cy="364" rx="260" ry="22" fill="#174D36" fill-opacity="0.35" stroke="#00E676" stroke-opacity="0.45" stroke-width="1.5"/>
+  <rect x="115" y="135" width="335" height="175" rx="8" fill="#0B1310" stroke="#00E676" stroke-width="3"/><path d="M462 165 L555 165 Q585 170 595 215 L600 310 L462 310 Z" fill="#0B1310" stroke="#00E676" stroke-width="3"/><rect x="485" y="180" width="88" height="62" rx="4" fill="#174D36"/><line x1="130" y1="200" x2="435" y2="200" stroke="#C1FF00" stroke-width="4"/><circle cx="195" cy="322" r="42" fill="#050807" stroke="#C1FF00" stroke-width="4"/><circle cx="525" cy="322" r="42" fill="#050807" stroke="#C1FF00" stroke-width="4"/>
+  <text x="360" y="54" fill="#C1FF00" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700" letter-spacing="3" text-anchor="middle">VOLTOPS ELECTRIC LORRY</text>
+</svg>

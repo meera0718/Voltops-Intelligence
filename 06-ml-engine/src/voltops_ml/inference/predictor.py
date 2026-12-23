@@ -1,7 +1,8 @@
-"""Inference service loading APPROVED models from ml_models with physics fallbacks."""
+"""Inference service loading APPROVED models from ml_models with provenance, explainability & physics fallbacks."""
 from __future__ import annotations
 
 import uuid
+from datetime import datetime, timezone
 from typing import Any
 
 import pandas as pd
@@ -22,6 +23,33 @@ def _get_approved_model(db: Session | None, MlModelCls: Any, model_name: str) ->
     )
 
 
+def _extract_feature_importances(est: Any, feature_names: list[str]) -> list[dict[str, Any]] | None:
+    model_obj = getattr(est, "named_steps", {}).get("model", est) if hasattr(est, "named_steps") else est
+    importances = getattr(model_obj, "feature_importances_", None)
+    if importances is None:
+        return None
+    pairs = [
+        {"feature": name, "importance": round(float(val), 4)}
+        for name, val in zip(feature_names, importances)
+    ]
+    return sorted(pairs, key=lambda x: x["importance"], reverse=True)
+
+
+def _uncertainty_from_metrics(rec: Any, predicted: float, floor_val: float) -> dict[str, Any] | None:
+    if rec is None or not isinstance(rec.metrics_json, dict):
+        return None
+    mae = rec.metrics_json.get("mae")
+    if mae is None:
+        return None
+    margin = float(mae)
+    return {
+        "lower": round(max(floor_val, predicted - margin), 3),
+        "upper": round(predicted + margin, 3),
+        "basis": "holdout_eval_mae",
+        "mae": round(margin, 3),
+    }
+
+
 def _log_prediction(
     db: Session | None,
     MlPredictionCls: Any,
@@ -34,6 +62,7 @@ def _log_prediction(
     input_json: dict[str, Any],
     predicted_value: float,
     unit: str,
+    confidence_interval: dict[str, Any] | None = None,
 ) -> None:
     if db is None or MlPredictionCls is None:
         return
@@ -48,6 +77,7 @@ def _log_prediction(
             input_json=input_json,
             predicted_value=round(predicted_value, 4),
             unit=unit,
+            confidence_interval_json=confidence_interval,
         )
     )
     db.flush()
@@ -66,6 +96,7 @@ def predict_ev_trip_energy(
     MlPredictionCls: Any = None,
     organization_id: uuid.UUID | None = None,
 ) -> dict[str, Any]:
+    now_iso = datetime.now(timezone.utc).isoformat()
     inputs = {
         "distance_km": distance_km,
         "battery_capacity_kwh": battery_capacity_kwh,
@@ -77,8 +108,10 @@ def predict_ev_trip_energy(
     if rec is not None:
         est = load_model_artifact(rec.artifact_path)
         pred = float(max(0.5, est.predict(pd.DataFrame([inputs]))[0]))
+        ci = _uncertainty_from_metrics(rec, pred, 0.5)
+        imp = _extract_feature_importances(est, list(inputs.keys()))
         _log_prediction(
-            db, MlPredictionCls, organization_id, rec, "ev_energy", rec.model_name, False, None, inputs, pred, "kWh"
+            db, MlPredictionCls, organization_id, rec, "ev_energy", rec.model_name, False, None, inputs, pred, "kWh", ci
         )
         return {
             "predicted_energy_kwh": round(pred, 3),
@@ -86,6 +119,11 @@ def predict_ev_trip_energy(
             "model_name": rec.model_name,
             "model_version": rec.version,
             "algorithm": rec.algorithm,
+            "validation_status": rec.approval_status,
+            "predicted_at": now_iso,
+            "input_provenance": inputs,
+            "confidence_interval": ci,
+            "contributing_features": imp,
             "is_fallback": False,
             "fallback_reason": None,
         }
@@ -101,6 +139,14 @@ def predict_ev_trip_energy(
         "model_name": "physics_fallback",
         "model_version": "1.0",
         "algorithm": "linear_kinematic_efficiency",
+        "validation_status": "REJECTED_MODEL_FALLBACK",
+        "predicted_at": now_iso,
+        "input_provenance": {**inputs, "efficiency_kwh_per_km": efficiency_kwh_per_km},
+        "confidence_interval": None,
+        "contributing_features": [
+            {"feature": "distance_km", "importance": 1.0},
+            {"feature": "efficiency_kwh_per_km", "importance": 1.0},
+        ],
         "is_fallback": True,
         "fallback_reason": reason,
     }
@@ -119,6 +165,7 @@ def predict_charging_duration(
     MlPredictionCls: Any = None,
     organization_id: uuid.UUID | None = None,
 ) -> dict[str, Any]:
+    now_iso = datetime.now(timezone.utc).isoformat()
     inputs = {
         "energy_demand_kwh": energy_demand_kwh,
         "start_hour": float(start_hour),
@@ -130,8 +177,10 @@ def predict_charging_duration(
     if rec is not None:
         est = load_model_artifact(rec.artifact_path)
         pred = float(max(5.0, est.predict(pd.DataFrame([inputs]))[0]))
+        ci = _uncertainty_from_metrics(rec, pred, 5.0)
+        imp = _extract_feature_importances(est, list(inputs.keys()))
         _log_prediction(
-            db, MlPredictionCls, organization_id, rec, "charging_duration", rec.model_name, False, None, inputs, pred, "minutes"
+            db, MlPredictionCls, organization_id, rec, "charging_duration", rec.model_name, False, None, inputs, pred, "minutes", ci
         )
         return {
             "predicted_duration_minutes": round(pred, 2),
@@ -139,6 +188,11 @@ def predict_charging_duration(
             "model_name": rec.model_name,
             "model_version": rec.version,
             "algorithm": rec.algorithm,
+            "validation_status": rec.approval_status,
+            "predicted_at": now_iso,
+            "input_provenance": inputs,
+            "confidence_interval": ci,
+            "contributing_features": imp,
             "is_fallback": False,
             "fallback_reason": None,
         }
@@ -155,6 +209,11 @@ def predict_charging_duration(
         "model_name": "physics_fallback",
         "model_version": "1.0",
         "algorithm": "energy_over_effective_power",
+        "validation_status": "FALLBACK",
+        "predicted_at": now_iso,
+        "input_provenance": {**inputs, "charger_power_kw": charger_power_kw},
+        "confidence_interval": None,
+        "contributing_features": None,
         "is_fallback": True,
         "fallback_reason": reason,
     }
@@ -174,6 +233,7 @@ def predict_delivery_time(
     MlPredictionCls: Any = None,
     organization_id: uuid.UUID | None = None,
 ) -> dict[str, Any]:
+    now_iso = datetime.now(timezone.utc).isoformat()
     inputs = {
         "distance_km": distance_km,
         "pickup_hour": float(pickup_hour),
@@ -187,8 +247,10 @@ def predict_delivery_time(
     if rec is not None:
         est = load_model_artifact(rec.artifact_path)
         pred = float(max(5.0, est.predict(pd.DataFrame([inputs]))[0]))
+        ci = _uncertainty_from_metrics(rec, pred, 5.0)
+        imp = _extract_feature_importances(est, list(inputs.keys()))
         _log_prediction(
-            db, MlPredictionCls, organization_id, rec, "delivery_time", rec.model_name, False, None, inputs, pred, "minutes"
+            db, MlPredictionCls, organization_id, rec, "delivery_time", rec.model_name, False, None, inputs, pred, "minutes", ci
         )
         return {
             "predicted_duration_minutes": round(pred, 2),
@@ -196,6 +258,11 @@ def predict_delivery_time(
             "model_name": rec.model_name,
             "model_version": rec.version,
             "algorithm": rec.algorithm,
+            "validation_status": rec.approval_status,
+            "predicted_at": now_iso,
+            "input_provenance": inputs,
+            "confidence_interval": ci,
+            "contributing_features": imp,
             "is_fallback": False,
             "fallback_reason": None,
         }
@@ -211,6 +278,93 @@ def predict_delivery_time(
         "model_name": "statistical_fallback",
         "model_version": "1.0",
         "algorithm": "constant_urban_speed_26kmh",
+        "validation_status": "FALLBACK",
+        "predicted_at": now_iso,
+        "input_provenance": inputs,
+        "confidence_interval": None,
+        "contributing_features": None,
         "is_fallback": True,
         "fallback_reason": reason,
+    }
+
+
+def forecast_hourly_demand_profile(
+    *,
+    historical_hourly_baseline: list[dict[str, float]] | None = None,
+    day_of_week: int = 2,
+    db: Session | None = None,
+    MlModelCls: Any = None,
+) -> dict[str, Any]:
+    """Generate 24h depot & charging energy demand forecasts using hourly_demand_forecaster when APPROVED."""
+    now_iso = datetime.now(timezone.utc).isoformat()
+    rec = _get_approved_model(db, MlModelCls, "hourly_demand_forecaster")
+    baseline = historical_hourly_baseline or []
+    by_hr = {int(row.get("hour_of_day", -1)): row for row in baseline}
+
+    if rec is not None:
+        est = load_model_artifact(rec.artifact_path)
+        feature_cols = list(rec.features_json or ["hour_of_day", "day_of_week", "session_count"])
+        rows = []
+        for h in range(24):
+            ref = by_hr.get(h, {})
+            row = {
+                "hour_of_day": float(h),
+                "day_of_week": float(day_of_week),
+                "session_count": float(ref.get("session_intervals", 12.0)),
+                "avg_power_kw": float(ref.get("avg_demand_kw", 25.0)),
+            }
+            rows.append({k: row.get(k, 0.0) for k in feature_cols})
+        preds = est.predict(pd.DataFrame(rows))
+        imp = _extract_feature_importances(est, feature_cols)
+        mae = float((rec.metrics_json or {}).get("mae", 0.0))
+        series = []
+        for h, p in enumerate(preds):
+            val = round(float(max(0.0, p)), 2)
+            series.append(
+                {
+                    "hour_of_day": h,
+                    "hour_label": f"{h:02d}:00",
+                    "predicted_energy_kwh": val,
+                    "lower_kwh": round(max(0.0, val - mae), 2),
+                    "upper_kwh": round(val + mae, 2),
+                }
+            )
+        return {
+            "model_name": rec.model_name,
+            "model_version": rec.version,
+            "algorithm": rec.algorithm,
+            "validation_status": rec.approval_status,
+            "predicted_at": now_iso,
+            "is_fallback": False,
+            "fallback_reason": None,
+            "contributing_features": imp,
+            "unit": "kWh",
+            "hourly_forecast": series,
+        }
+
+    # Historical mean fallback if no APPROVED forecaster
+    series = []
+    for h in range(24):
+        ref = by_hr.get(h, {})
+        val = round(float(ref.get("total_energy_kwh", 0.0)), 2)
+        series.append(
+            {
+                "hour_of_day": h,
+                "hour_label": f"{h:02d}:00",
+                "predicted_energy_kwh": val,
+                "lower_kwh": val,
+                "upper_kwh": val,
+            }
+        )
+    return {
+        "model_name": "historical_hourly_baseline",
+        "model_version": "1.0",
+        "algorithm": "empirical_hourly_mean",
+        "validation_status": "FALLBACK",
+        "predicted_at": now_iso,
+        "is_fallback": True,
+        "fallback_reason": "No APPROVED hourly_demand_forecaster found; returning historical baseline.",
+        "contributing_features": None,
+        "unit": "kWh",
+        "hourly_forecast": series,
     }

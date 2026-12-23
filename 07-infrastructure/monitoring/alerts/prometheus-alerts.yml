@@ -1,0 +1,18 @@
+groups:
+  - name: voltops_platform_alerts
+    rules:
+      - alert: VoltOpsBackendDown
+        expr: up{job="voltops-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "VoltOps FastAPI backend is unreachable"
+
+      - alert: VoltOpsHighApiLatency
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le)) > 1.0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "VoltOps p95 API latency exceeded 1.0s"

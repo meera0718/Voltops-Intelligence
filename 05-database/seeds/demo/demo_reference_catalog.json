@@ -1,0 +1,13 @@
+{
+  "data_origin": "SIMULATED_DEMO_DATA",
+  "note": "Reference demonstration organization and depot electrical baseline parameters. Never mixed silently with verified production or IEEE/LaDe historical records.",
+  "organization": {
+    "code": "VOLTOPS-IN",
+    "name": "VoltOps India Operations",
+    "currency": "INR",
+    "timezone": "Asia/Kolkata"
+  },
+  "default_depot_power_cap_kw": 650.0,
+  "default_transformer_kva": 750.0,
+  "default_power_factor": 0.94
+}

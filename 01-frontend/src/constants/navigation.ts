@@ -72,6 +72,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
     group: "OPTIMIZATION",
     items: [
       { label: "Optimization Center", to: "/app/optimization", icon: Cpu },
+      { label: "Scenario Planning", to: "/app/optimization/scenario-planning", icon: Flame },
       { label: "Decision Intelligence", to: "/app/optimization/run-20261222-01", icon: Lightbulb },
     ],
   },
@@ -87,6 +88,8 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
     group: "INSIGHTS",
     items: [
       { label: "Analytics", to: "/app/analytics", icon: BarChart3 },
+      { label: "Advanced Analytics", to: "/app/analytics/advanced", icon: TrendingUp },
+      { label: "Financial & ROI", to: "/app/analytics/financial-intelligence", icon: Gauge },
       { label: "Reports", to: "/app/reports", icon: FileSpreadsheet },
     ],
   },
@@ -94,6 +97,7 @@ export const SIDEBAR_NAV_GROUPS: NavGroup[] = [
     group: "ADMINISTRATION",
     items: [
       { label: "Settings", to: "/app/settings", icon: Settings },
+      { label: "Administration", to: "/app/settings/administration", icon: Users },
       { label: "User Management", to: "/app/settings/users", icon: Users },
     ],
   },
@@ -115,12 +119,16 @@ export const ROUTE_TITLES: Record<string, string> = {
   "/app/energy/tariffs": "Electricity Tariff Management",
   "/app/energy/consumption": "Energy Consumption Breakdown",
   "/app/optimization": "Optimization Center",
+  "/app/optimization/scenario-planning": "Advanced Scenario Planning",
   "/app/simulation": "Digital Twin Simulation",
   "/app/simulation/chaos": "Chaos Mode — Disruption Testing",
   "/app/simulation/history": "Simulation History",
   "/app/analytics": "Enterprise Analytics",
+  "/app/analytics/advanced": "Advanced Analytics & Predictive ML",
+  "/app/analytics/financial-intelligence": "Financial Intelligence & ROI",
   "/app/reports": "Operational & Financial Reports",
   "/app/settings": "Platform Settings",
+  "/app/settings/administration": "Enterprise Governance & Administration",
   "/app/settings/users": "User & Role Management",
   "/app/settings/organization": "Organization Settings",
 };

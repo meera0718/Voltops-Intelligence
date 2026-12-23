@@ -37,7 +37,25 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60
     refresh_token_expire_days: int = 7
 
-    cors_origins: str = "http://localhost:5173,http://localhost:3000"
+    # Google OAuth 2.0 / OIDC (secrets strictly via backend env)
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    google_redirect_uri: str = "http://localhost:5173/login"
+    google_allow_auto_register: bool = True
+
+    # SMTP Email Delivery & Verification
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from_email: str = "no-reply@voltops.io"
+    smtp_use_tls: bool = True
+    frontend_base_url: str = "http://localhost:5173"
+    auth_require_email_verification: bool = False
+    password_reset_expire_minutes: int = 30
+    email_verification_expire_hours: int = 24
+
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000"
 
     @property
     def cors_origin_list(self) -> list[str]:

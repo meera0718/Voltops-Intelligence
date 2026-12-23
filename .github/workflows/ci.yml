@@ -1,0 +1,56 @@
+name: VoltOps Intelligence CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  frontend-quality:
+    name: Frontend TypeScript, ESLint, Vitest & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 01-frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: 01-frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
+
+  backend-and-engines:
+    name: Backend, Optimization, Simulation & ML Test Suite
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_DB: voltops_db
+          POSTGRES_USER: voltops_user
+          POSTGRES_PASSWORD: ci_test_password
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd="pg_isready -U voltops_user -d voltops_db"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    env:
+      DATABASE_URL: postgresql+psycopg://voltops_user:ci_test_password@localhost:5432/voltops_db
+      JWT_SECRET_KEY: ci-ephemeral-signing-secret-min-32-bytes-long
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r 02-backend/requirements.txt
+      - run: alembic -c 02-backend/alembic.ini upgrade head
+      - run: pytest 03-optimization-engine/tests 04-simulation-engine/tests 06-ml-engine/tests 02-backend/tests -v

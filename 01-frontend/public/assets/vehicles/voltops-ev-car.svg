@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420" fill="none">
+  <rect width="720" height="420" fill="#050807"/>
+  <ellipse cx="360" cy="364" rx="260" ry="22" fill="#174D36" fill-opacity="0.35" stroke="#00E676" stroke-opacity="0.45" stroke-width="1.5"/>
+  <path d="M90 290 L135 235 Q195 190 310 185 L430 185 Q495 195 545 235 L600 250 Q625 260 625 295 L615 320 L90 320 Z" fill="#0B1310" stroke="#00E676" stroke-width="2.5"/><path d="M210 232 L260 198 L415 198 L475 232 Z" fill="#174D36"/><circle cx="195" cy="322" r="42" fill="#050807" stroke="#C1FF00" stroke-width="4"/><circle cx="515" cy="322" r="42" fill="#050807" stroke="#C1FF00" stroke-width="4"/><path d="M560 258 L618 265" stroke="#C1FF00" stroke-width="6" stroke-linecap="round"/>
+  <text x="360" y="54" fill="#C1FF00" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700" letter-spacing="3" text-anchor="middle">VOLTOPS ELECTRIC CAR</text>
+</svg>

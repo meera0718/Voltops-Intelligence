@@ -1,16 +1,66 @@
 import React, { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { Bell, CheckCheck, ExternalLink } from "lucide-react";
+import { apiClient } from "@/services/api-client";
+import { useAuthStore } from "@/stores/auth-store";
 import { useNotificationStore } from "@/stores/notification-store";
 import { StatusBadge } from "./StatusBadge";
 import { formatDateTime } from "@/utils/formatters";
 import { cn } from "@/utils/cn";
 
+interface BackendNotificationItem {
+  id: string;
+  severity: "info" | "warning" | "critical" | "success";
+  category: string;
+  title: string;
+  message: string;
+  link_path: string | null;
+  is_read: boolean;
+  created_at: string;
+}
+
 export const NotificationPanel: React.FC = () => {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const { notifications, markAsRead, markAllAsRead } = useNotificationStore();
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  const accessToken = useAuthStore((s) => s.accessToken);
+  const queryClient = useQueryClient();
+  const { notifications: demoNotifications, markAsRead, markAllAsRead } = useNotificationStore();
+
+  const { data: liveNotifications } = useQuery({
+    queryKey: ["backend", "notifications"],
+    queryFn: async () => {
+      const res = await apiClient.get<{ items: BackendNotificationItem[] }>("/notifications");
+      return res.data.items;
+    },
+    enabled: Boolean(accessToken),
+    retry: false,
+  });
+
+  const markBackendReadMut = useMutation({
+    mutationFn: (id: string) => apiClient.post(`/notifications/${id}/read`),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["backend", "notifications"] }),
+  });
+
+  const markAllBackendReadMut = useMutation({
+    mutationFn: () => apiClient.post("/notifications/read-all"),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["backend", "notifications"] }),
+  });
+
+  const items = accessToken && liveNotifications
+    ? liveNotifications.map((n) => ({
+        id: n.id,
+        severity: n.severity,
+        title: n.title,
+        message: n.message,
+        targetRoute: n.link_path || "/app/overview",
+        read: n.is_read,
+        createdAt: n.created_at,
+        fromBackend: true,
+      }))
+    : demoNotifications.map((n) => ({ ...n, fromBackend: false }));
+
+  const unreadCount = items.filter((n) => !n.read).length;
 
   return (
     <div className="relative">
@@ -35,11 +85,16 @@ export const NotificationPanel: React.FC = () => {
             <div className="flex items-center justify-between border-b border-oat px-4 py-3">
               <div>
                 <h4 className="text-sm font-bold text-forest">Operational Alerts</h4>
-                <p className="text-[11px] text-forest-400">Demo event stream · Click to inspect</p>
+                <p className="text-[11px] text-forest-400">
+                  {accessToken ? "Live workspace alerts · Click to open" : "Demo event stream · Click to inspect"}
+                </p>
               </div>
               <button
                 type="button"
-                onClick={markAllAsRead}
+                onClick={() => {
+                  if (accessToken) markAllBackendReadMut.mutate();
+                  else markAllAsRead();
+                }}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-olive-700 hover:text-forest"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
@@ -48,12 +103,13 @@ export const NotificationPanel: React.FC = () => {
             </div>
 
             <div className="max-h-96 divide-y divide-oat overflow-y-auto">
-              {notifications.map((n) => (
+              {items.map((n) => (
                 <button
                   key={n.id}
                   type="button"
                   onClick={() => {
-                    markAsRead(n.id);
+                    if (n.fromBackend) markBackendReadMut.mutate(n.id);
+                    else markAsRead(n.id);
                     setOpen(false);
                     navigate(n.targetRoute);
                   }}
