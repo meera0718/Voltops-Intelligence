@@ -342,8 +342,8 @@ describe("VoltOps Intelligence Frontend Suite", () => {
     await user.type(screen.getByLabelText(/Full Name/i), "Alex Mercer");
     await user.type(screen.getByLabelText(/Organization Name/i), "VoltFleet Operations");
     await user.type(screen.getByLabelText(/Work Email/i), "alex@voltfleet.com");
-    await user.type(screen.getByLabelText(/^Password/i), "VoltOps2026!");
-    await user.type(screen.getByLabelText(/Confirm Password/i), "Mismatch123!");
+    await user.type(screen.getByLabelText(/^Password/i, { selector: "input" }), "VoltOps2026!");
+    await user.type(screen.getByLabelText(/Confirm Password/i, { selector: "input" }), "Mismatch123!");
     await user.click(screen.getByRole("button", { name: /Create Account/i }));
 
     expect(await screen.findByText(/Passwords do not match/i)).toBeInTheDocument();
